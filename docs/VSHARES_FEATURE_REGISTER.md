@@ -51,7 +51,7 @@ Date: 2026-11-14. Targets revised after the owner's Phase 0 decisions; statuses 
 | F-024 | Value cards: curated external resources with original summary, takeaways and attribution | The unit of the MVP feed | OWNER-H; BRANCH PR #5 (local catalogue) | P0 | F-023 | **implemented**; the first 10 cards are seeded as drafts and cannot publish until their links are checked | **tested** (lifecycle, visibility, attribution) | MVP |
 | F-025 | Difficulty, prerequisites, objectives, estimated time, relationships | Sequencing and ranking inputs | OWNER-P; CODE (difficulty, minutes) | P1 | F-023 | **implemented** (level, minutes, format); prerequisites and objectives remain R2 | **tested** (database constraints + ranker level and time fit) | MVP (level, time, format); R2 (prerequisites, objectives) |
 | F-026 | AI-generated label and high-impact safeguards | Trust and safety | OWNER-P | P0 | F-023 | **implemented** (AI-assisted label; high-impact derived from the category, second reviewer required) | **tested** (6 database assertions) | MVP |
-| F-027 | Video content | Multiformat | OWNER-P | P2 | F-023, object storage | not started | none | R3 |
+| F-027 | Video content | Multiformat | OWNER-P | P2 | F-023, object storage | **implemented** for our own originals (`/studio`, `/admin/originals`) | **tested** (database, unit, browser; local only) | R3 |
 | F-028 | Audio and audiobooks | Multiformat | OWNER-H (planned) | P3 | F-027 | not started | none | X |
 | F-029 | User-submitted resource links (moderated) | Knowledge exchange | CODE (`POST /api/posts`, unmoderated) | P0 | F-102 | **implemented** (`/you/submit`, moderated; no submission can bypass review or link checking) | **tested** (15 database assertions + rate limit and URL unit tests) | MVP |
 
@@ -76,11 +76,11 @@ Date: 2026-11-14. Targets revised after the owner's Phase 0 decisions; statuses 
 |---|---|---|---|---|---|---|---|---|
 | F-040 | Learning paths with modules and lessons | ZERO → COMPETENT | OWNER-H; BRANCH PR #5 (local) | P1 | F-024 | not started | none | R2 |
 | F-041 | Enrolment and lesson/path progress | Track the journey | OWNER-H | P1 | F-040 | not started | none | R2 |
-| F-042 | Quizzes: multiple choice, true/false | Demonstrated understanding | OWNER-H | P1 | F-024 | not started | none | R2 |
-| F-043 | Server-side grading, attempts history | Integrity of mastery | NEW | P1 | F-042 | not started | none | R2 |
+| F-042 | Quizzes: multiple choice, true/false | Demonstrated understanding | OWNER-H | P1 | F-024 | **implemented** (also several answers, numbers and reflection) | **tested** (database, unit, browser; local only) | R2 |
+| F-043 | Server-side grading, attempts history | Integrity of mastery | NEW | P1 | F-042 | **implemented** | **tested** (database, unit, browser; local only) | R2 |
 | F-044 | Skills and mastery records | Knowledge ≠ activity | OWNER-H; BRANCH PR #5 (heuristic) | P1 | F-043 | not started | none | R2 |
 | F-045 | Practical assignments in a path | Apply inside the path | OWNER-P | P1 | F-070 | not started | none | R2 |
-| F-046 | Adaptive difficulty (easier / harder next lesson) | Fit to the learner | OWNER-P | P1 | F-044 | not started | none | R2 |
+| F-046 | Adaptive difficulty (easier / harder next lesson) | Fit to the learner | OWNER-P | P1 | F-044 | **implemented** (level and review pace, explained and undoable) | **tested** (database, unit, browser; local only) | R2 |
 | F-047 | Milestones | Visible progress | OWNER-H | P1 | F-041 | not started | none | R2 |
 | F-048 | Certificates | Recognition | OWNER-P (optional) | P3 | F-044 | not started | none | X |
 | F-049 | Daily quest | Convert learning to action | OWNER-H (quests); BRANCH PR #5 (daily mission, local) | P1 | F-041 | not started | none | R2 |
@@ -96,17 +96,17 @@ Date: 2026-11-14. Targets revised after the owner's Phase 0 decisions; statuses 
 | ID | Feature | Purpose | Evidence | Pri | Depends on | Status | Tests | Target |
 |---|---|---|---|---|---|---|---|---|
 | F-060 | VAI foundation: Next Best recommendation | One explainable recommendation | OWNER-H; BRANCH PR #5 (`nextAction`, local heuristics) | P0 | F-031 | **implemented** (ordered rules, one recommendation, always explained) | **tested** (Next Best unit tests) | MVP (next best content); R2 (next best move) |
-| F-061 | Learning-state evaluation (gaps, level) | Input to recommendations | OWNER-P | P1 | F-044 | not started | none | R2 |
+| F-061 | Learning-state evaluation (gaps, level) | Input to recommendations | OWNER-P | P1 | F-044 | **implemented** (from quiz answers) | **tested** (database, unit, browser; local only) | R2 |
 | F-062 | VAI memory (stored facts, inspectable) | Continuity with control | OWNER-P | P1 | F-061 | **implemented** for the MVP part (declared topics, learned affinity, inspectable); explicit memory records are R2 | **tested** (database) | MVP (preference memory); R2 (explicit memory records) |
-| F-063 | Provider-abstracted LLM layer with safety checks and cost monitoring | Foundation for mentor features | OWNER-H (OpenAI/Gemini considered) | P1 | approved provider and budget | not started | none | R2 |
+| F-063 | Provider-abstracted LLM layer with safety checks and cost monitoring | Foundation for mentor features | OWNER-H (OpenAI/Gemini considered) | P1 | approved provider and budget | **implemented**, off by default; only the stand-in has been run | **tested** (database, unit, browser; local only) | R2 |
 | F-064 | Mentor explanations grounded in stored content | Contextual help | OWNER-P | P1 | F-063 | not started | none | R2 |
 | F-065 | Recommendation log and evaluation | Measure VAI quality | OWNER-P | P0 | F-060 | **implemented** (every served card logged with its component breakdown) | **tested** (database + explanation unit tests) | MVP |
 | F-066 | User DNA view (inspect and correct) | Transparent personalisation | OWNER-H | P1 | F-008, F-044 | not started | none | R2 |
 | F-070 | Applied actions: commit, log, reflect | Real-world value | OWNER-H; BRANCH PR #5 (outcome logger, local) | P1 | F-024 | not started | none | R2 |
 | F-071 | Verified evidence for applied work | Objective progress | OWNER-P | P3 | F-070, moderation | not started | none | X |
 | F-072 | Progress dashboard: Activity / Knowledge / Applied | Honest progress | OWNER-H (value score) | P0 | F-051, F-044, F-070 | **implemented** for activity, with every number carrying its definition and no composite score | **tested** (unit + database) | MVP (activity only); R2 (knowledge, applied) |
-| F-073 | Value score with visible components | Progress summary | OWNER-H | P2 | F-072 | not started | none | R2 |
-| F-080 | Spaced repetition and review-due list | Retention of knowledge | OWNER-H | P1 | F-042, F-035 | not started | none | R2 |
+| F-073 | Value score with visible components | Progress summary | OWNER-H | P2 | F-072 | **implemented** (Growth Board) | **tested** (database, unit, browser; local only) | R2 |
+| F-080 | Spaced repetition and review-due list | Retention of knowledge | OWNER-H | P1 | F-042, F-035 | **implemented** (due reviews on the Growth Board and in Next Best) | **tested** (database, unit, browser; local only) | R2 |
 | F-081 | Collections | Organise the library | OWNER-P | P1 | F-035 | not started | none | R2 |
 | F-082 | Library search and history | Find things again | OWNER-P | P0 | F-035 | partial: the library filters and sorts; free-text search and history are not built | **tested** (what exists) | MVP |
 | F-083 | Daily cycle: morning / midday / evening | Optional routine | OWNER-H | P2 | F-060, F-070 | not started | none | R2 |
@@ -175,3 +175,12 @@ table of a hundred rows.
 | **Owner-reported history, unverified here** | Lovable beta; black/gold identity; PATH/LEARN/EXPLORE/SAVED/YOU; quests; XP, badges, leaderboards; User DNA; APPLIED; value and attention scoring; retention triggers and tracking; content flow funnel; Platform Alignment Score; `/admin/flow-map`; creator analytics; audiobook plans; daily cycle; beta analytics figures. |
 | **Owner-proposed expansions** | Category admin incl. merge; content versions; adaptive difficulty; certificates; LLM mentor; opportunity intelligence; marketplace and payments; verified evidence; community features; value-leak detection. |
 | **New in this rebuild (engineering)** | Guest accounts that upgrade in place; finite feed sessions; server-side grading; three separate progress ledgers enforced in the data model; recommendation log; pressure-free consistency tracking; AI-content and high-impact safeguards as schema fields; RLS isolation tests; CI with audit and secret scanning. |
+
+## Added 2026-12-26 (Operation Originals II)
+
+| Feature | Status |
+|---|---|
+| Nineteen subjects; Value Levels and age labels; explanations by level | implemented, tested locally |
+| Optional AI drafting for staff | implemented, off; live model never called |
+| Bot protection switch | implemented, off; not tested against a live provider |
+| Replacing a draft's dead source link | implemented, tested locally |

@@ -1,4 +1,20 @@
-## Current state
+## Current state, 2026-12-26
+
+**Stopped at the final release gate.** Built and tested locally; not deployed, no
+hosted migration applied, nothing published. The bullets under "Earlier state" are
+history.
+
+- Originals pipeline, proven end to end with a real video and artwork.
+- Guest accounts, per-visitor limits and the defects behind 21 failing and 32
+  skipped browser tests: fixed.
+- Value Levels, quizzes, Growth Board, explainable adaptation, optional AI drafting (off).
+- Card 4 and Card 7 packages and the hosted migration plan: ready to approve.
+
+**Waiting for the owner:** hosted migrations; a host, domain and email sender; bot
+protection provider; a second human reviewer; Genesis 02 and 06 files with their
+rights; advice on the Children's Code before inviting under-18s.
+
+## Earlier state
 
 - **Phase:** 11 (MVP-level hardening), in progress. Milestones 1 to 7 are built and tested; Milestone 8 is **in progress and incomplete** because live verification is blocked.
 - **Branch:** `claude/gallant-mendel-xey567`. Nothing merged to `main`, nothing deployed.
@@ -30,6 +46,13 @@
 | D10 | Historical brand assets: if a logo or screenshots of the earlier version exist, supply them as reference; none are in the repository | Otherwise proceed with the specified black / gold / silver / blue system | M1 reference screens |
 
 ## Log
+
+### 2026-12-26 — Operation Originals II
+
+Four earlier commits checked and pushed; later work is local commits. Details:
+`VSHARES_LEARNING.md`, `VSHARES_ORIGINALS_INTAKE.md`, `VSHARES_BOT_PROTECTION.md`,
+`VSHARES_HOSTED_MIGRATION_PLAN.md`, `VSHARES_PHASE10_20_CARD4_REVISION_PACKAGE.md`,
+decisions D-129 to D-142, and the test report.
 
 ### 2026-11-22 — Phase 10.18 (first Original release preparation)
 

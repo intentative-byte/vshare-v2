@@ -204,3 +204,21 @@ approves it.**
 | E2E | Auth flows, protected routes, headers, CSP | Every push |
 | Manual review | ASVS L2 checklist walk-through; results in `VSHARES_TEST_REPORT.md` | M7 |
 | External | Independent penetration test | Recommended before scaling beyond the first cohort; cost needs approval |
+
+## Added 2026-12-26
+
+| Risk | Control | Proof |
+|---|---|---|
+| One visitor uses up everybody's sign-in allowance | Limits per hashed address behind known proxies; a client cannot name its own | Live browser tests, unit tests |
+| Quiz answers read from the page | Answer keys in their own staff-only table; marking in the database | Test 350, browser test of the page source |
+| Reading or changing somebody else's progress | Row-level security; staff see nothing either | Test 350, browser test |
+| Unreviewed media reached by its address | Permission checked on every request; private file store | Test 330, browser tests |
+| A source passage that instructs the model | Card text is passed as data; no tools; word-for-word evidence gate; a person approves | Unit tests, benchmark's hostile cases |
+| Runaway AI cost | Worst case reserved first; daily limit in the database; off by default | Test 360 |
+| Approval outliving its source | Link and version change together | Test 325 |
+
+**Open:** `moderate_content('approve')` for an ordinary card still does not consult the
+editorial ledger, and a new version of a published ordinary card is live at once.
+Both predate this work. Originals are not affected. **Decide before ordinary cards
+are published.** Also open: advice on the ICO Children's Code
+(`VSHARES_LEARNING.md` §2).

@@ -39,8 +39,21 @@ type ErrorCode =
 | `POST /api/events` | P | `{ sessionId: uuid, events: ClientEvent[] }` (≤ 20) | `204` | Beacon for `card_impression`, `card_opened`, `source_clicked`, `session_started`, `search_performed`. Vocabulary-checked; rate-limited per session and IP hash; dropped silently when consent is denied |
 | `GET /auth/callback` | P | `code`, `next?` | `302` | Exchanges the code; `next` must be a same-site relative path; failures redirect to `/sign-in?error=…` |
 | `GET /you/data/export` | U | — | `200 application/json` attachment | Full export; rate-limited (3/day) |
+| `/api/intake/v1/*` | Producer credential | manifests and files | uniform result | `VSHARES_ORIGINALS_INTAKE.md` §3 |
+| `POST /api/internal/originals` | Shared secret | — | `200`, or `404` without it | Once a minute: checks, clean-up, publisher |
+| `GET /media/{id}/{file}` | P for released work, staff for drafts | — | the file, with ranges | Permission is checked on every request |
 
 ## 3. Server actions
+
+### `learning`
+
+| Action | Access | Does |
+|---|---|---|
+| `checkAnswer` | P | Marks one practice answer; stores nothing |
+| `startAttempt`, `answerQuestion`, `finishAttempt` | Registered account | A kept attempt; each safe to repeat |
+| `undoAdaptation`, `resetLearning` | Registered account | Own evidence only |
+| `saveQuizDraft`, `approveQuiz`, `retireQuiz`, `setValueLevel`, `addExplanation`, `approveExplanation` | M | Authors cannot approve their own |
+| `draftWithModel` | M | Refused while the provider is off |
 
 ### `profiles`
 

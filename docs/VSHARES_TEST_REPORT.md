@@ -835,3 +835,39 @@ Implemented the session-end feedback loop from the adaptive-learning plan, addit
 - **Privacy** (req 8/9): new tables are owner-only, in `export_my_data`, removed by `delete_my_account`; the audit entry holds no rating/format/note.
 - **No weakening**: the one changed assertion reflects the real active config version (2); all 192 prior unit tests and 395 prior DB assertions still pass.
 - Production stays off; nothing deployed; PR #8 untouched.
+
+## 2026-12-26 — Operation Originals II
+
+Production build, on a throwaway local stack (PostgreSQL, sign-in and file store).
+
+| Check | Result |
+|---|---|
+| Unit | 483 passed, 10 skipped |
+| Database | 37 files, 748 assertions, 0 failed |
+| Upgrade and concurrency | passed; 27 existing tables unchanged |
+| Review concurrency | passed |
+| Backup and restore | 9 of 9 |
+| Hosted upgrade rehearsal, including a forced failure | passed |
+| Browser, no sign-in (phone and desktop) | 94 passed |
+| Browser, with sign-in (phone and desktop) | 74 passed |
+| Editorial | 10 passed |
+| Originals, real video and artwork | 14 passed |
+| Learning | 12 passed |
+| Types, lint, hygiene, build | passed |
+| `npm audit`, all dependencies | 0 |
+| Secret scan of each commit | no leaks |
+
+**Skipped:** 10 unit tests that call live websites. The editorial, originals and
+learning suites build up state, so they run once, on the phone profile; their desktop
+copies are skipped by design.
+
+**Failures met and what they were.** The 21 earlier browser failures were 11 distinct
+causes: 7 were genuine defects (six from guest accounts, one from a rate limit shared by
+all signed-out visitors, confirmed by measurement), 3 stale or racing tests, 1
+missing-data setup.
+In this run: one test left the page before a background save finished (test fixed, then
+16 of 16 repeats); the real video was quarantined for loosely worded claims (claims
+corrected, check unchanged).
+
+**Not tested:** anything hosted; a live bot-protection provider; a live AI model; a
+manual screen-reader pass; real phones; Genesis 02 and 06.

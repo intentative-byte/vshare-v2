@@ -155,6 +155,13 @@ A view over `analytics_daily` for the activation question. Added in M5, supersed
 ### `audit_log`
 Append-only: `id` bigint; `actor_id` (**set null** on deletion — the earlier draft said "kept as opaque ID", which is not what the schema does); `action`; `target_type`; `target_id`; `diff` jsonb; `created_at`. Staff select; server-only insert; update and delete revoked and guarded by trigger, which permits exactly one change: the actor moving to null.
 
+### Added 2026-12-26
+Every table has row-level security, and a test proving two people cannot reach each other's rows where it holds personal data.
+- **Originals:** producers, credentials (hash only), batches, submissions, files, media, release approvals, release controls. Test 330.
+- **Levels:** `content_value_levels`, `level_explanations`, per card version. Test 340.
+- **Quizzes and growth:** `quizzes`, `quiz_versions`, `quiz_questions`, `quiz_answer_keys` (staff only), `quiz_attempts`, `quiz_responses` (cannot be edited), `review_items`, `learning_adaptations`. Test 350.
+- **AI:** `model_calls`, readable by administrators, written by the server. Test 360.
+
 ### Not created
 `feature_flags` and `rate_limits` are **not in the database**. Flags are server-side configuration in `src/platform`, and rate limiting runs in the application layer with an in-process store. Both move to the database when a second instance exists; until then a table would imply a guarantee we do not have.
 

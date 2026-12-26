@@ -50,6 +50,10 @@ It now has a foreign key that nulls it on deletion, and a test proves it.
 | `account_merges` | `target_user_id` | **Deleted** (cascade) | Yes (dates only) | That a guest was merged in |
 | `account_merges` | `guest_user_id` | Set null | No | **Was orphaned; fixed** |
 | `ranking_configs` | `created_by` | Set null | No | Who changed the ranking weights |
+| `quiz_attempts`, `quiz_responses`, `review_items`, `learning_adaptations` | `user_id` | **Deleted** (cascade); the learner can also reset them | Yes | Answers and progress. Only people with an account who choose to keep a result |
+| `producers` | `user_id` | Set null | No | Which account uploads our own work |
+| `quizzes`, age labels, explanations, media and release records | staff ids | Set null | No | Our decisions, not the person's data |
+| `model_calls` | none | Unaffected | No | AI drafts for staff. Holds no learner data |
 | `content_stats`, `analytics_daily` | — | Unaffected | No | Aggregates with no identifier in them at all |
 
 ## Retention exceptions

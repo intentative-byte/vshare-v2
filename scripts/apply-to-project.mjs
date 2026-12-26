@@ -13,13 +13,15 @@
 //
 //   Add --seed to also load the taxonomy and the ten draft cards.
 //   Add --dry-run to list what would be applied and exit.
+//   Add --after=<version> for a project that already has the migrations up to
+//   and including that one, for example --after=20261120120000.
 //
-// Migrations are not idempotent (they CREATE tables), so this is for a fresh
-// project. To re-apply after a change, use a fresh database, or the Supabase
-// CLI (`supabase db push`) which tracks applied migrations. The seed files
-// ARE idempotent and can be re-run.
+// Everything is applied in one transaction: a failure leaves the project as it
+// was. Migrations are not idempotent (they CREATE tables), and this tool keeps
+// no record of what a project has, so --after is refused unless the database
+// looks like it: the version's own objects are there and the next one's are not.
 import { execFileSync } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -38,8 +40,15 @@ if (/vshares_db_tests|vshares_drill|vshares_perf|vshares_analytics/.test(databas
   process.exit(2);
 }
 
-const migrations = readdirSync("supabase/migrations")
-  .filter((f) => f.endsWith(".sql"))
+const after = process.argv.find((arg) => arg.startsWith("--after="))?.slice(8);
+const every = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql"));
+if (after !== undefined && !every.some((f) => f.startsWith(`${after}_`))) {
+  console.error("--after must be the 14-digit version of a migration in supabase/migrations.");
+  process.exit(2);
+}
+
+const migrations = every
+  .filter((f) => after === undefined || f.slice(0, 14) > after)
   .sort()
   .map((f) => join("supabase/migrations", f));
 
@@ -67,18 +76,27 @@ if (!confirm) {
   process.exit(2);
 }
 
-for (const file of plan) {
-  process.stdout.write(`applying ${file} ... `);
-  try {
-    execFileSync("psql", ["-X", "-v", "ON_ERROR_STOP=1", "-q", databaseUrl, "-f", file], {
-      encoding: "utf8",
-    });
-    console.log("ok");
-  } catch (error) {
-    console.log("FAILED");
-    console.error(error.stderr?.toString() ?? error.message);
+const psql = (...args) =>
+  execFileSync("psql", ["-X", "-v", "ON_ERROR_STOP=1", "-q", databaseUrl, ...args], { encoding: "utf8" });
+
+try {
+  // Which of the first and next migrations' tables exist says where we are.
+  const table = (file) => /create table (?:if not exists )?(public\.\w+)/i.exec(readFileSync(file, "utf8"))?.[1];
+  const exists = (name) => psql("-tA", "-c", `select to_regclass('${name}') is not null`).trim() === "t";
+  const applied = every.sort().filter((f) => after !== undefined && f.slice(0, 14) <= after).map((f) => join("supabase/migrations", f));
+  const missing = applied.map(table).filter((name) => name && !exists(name));
+  const present = migrations.map(table).filter((name) => name && exists(name));
+  if (missing.length > 0 || present.length > 0) {
+    console.error("Refusing: this database is not where --after says it is. Nothing was applied.");
+    if (missing.length > 0) console.error(`  missing: ${missing.join(", ")}`);
+    if (present.length > 0) console.error(`  already there: ${present.join(", ")}`);
     process.exit(1);
   }
+  psql("--single-transaction", ...plan.flatMap((file) => ["-f", file]));
+} catch (error) {
+  console.error("FAILED. The transaction was rolled back; nothing was applied.");
+  console.error(error.stderr?.toString() ?? error.message);
+  process.exit(1);
 }
 
 console.log("\nDone. Next: bootstrap a staff account (scripts/bootstrap-staff.mjs),");

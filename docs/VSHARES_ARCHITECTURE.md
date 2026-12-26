@@ -69,7 +69,8 @@ src/modules/<module>/
 | `feed` | Session assembly and feed UI | Candidate query; finite sessions; closing card | content, vai, progress | Mixed item types (lessons, quizzes, reviews) |
 | `analytics` | Event vocabulary, ingestion, rollups, reports | Funnel events; first-session and content funnels | platform | Flow map; alignment score; value-leak rules; retention signals |
 | `admin` | Admin UI, moderation workflow, audit log | Queue; catalogue and taxonomy management; roles; funnel views | all (via public APIs) | Command-centre sections for VAI, creators, retention, ops |
-| `learning` *(reserved)* | Paths, lessons, quizzes, quests | — | — | `enrol()`, `gradeAttempt()`, `getNextStep()`; emits completion events consumed by `progress` |
+| `learning` | Quizzes, attempts, reviews, Value Score, age labels, level explanations | Private Growth Board; staff learning desk (`VSHARES_LEARNING.md`) | content, vai | Paths, lessons and quests remain reserved |
+| `originals` | Our own media: intake, checks, release, playback | `/studio`, `/admin/originals`, the intake interface (`VSHARES_ORIGINALS_INTAKE.md`) | content, platform | Direct-to-storage upload |
 | `creators` *(reserved)* | Creator profiles, publishing, creator analytics | — | — | `submitDraft()`, `getCreatorStats()`; reuses `content` moderation states |
 
 Dependency rule: arrows point one way — `admin → feed → vai → {personalisation, progress} → content → platform`; `analytics` is called by any module through a single `track()` function and imports none of them. Enforced by an ESLint import-boundary rule and a test that fails on cycles.
