@@ -48,6 +48,11 @@ rights; advice on the Children's Code before inviting under-18s.
 
 ## Log
 
+### 2026-12-26 — VAI Learning Intelligence 01, design only
+
+- Read-only gap analysis and pilot protocol: `VSHARES_VAI_LEARNING_PILOT.md` (D-153). No code.
+- Found: a quiz clicked through too fast uses up "first answer" evidence. Not yet fixed.
+
 ### 2026-12-26 — Ancient engineering drafts
 
 - Three cards and two quizzes drafted and imported locally as drafts (D-151, D-152). Not
