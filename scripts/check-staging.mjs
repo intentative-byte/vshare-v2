@@ -33,7 +33,7 @@ const get = (path, headers = {}, init = {}) => fetch(new URL(path, base), { redi
 console.log("A stranger");
 const id = "00000000-0000-4000-8000-000000000000";
 for (const path of ["/", "/learn", "/explore", "/explore/mathematics", "/c/any-card", "/you/growth", "/admin", "/studio", "/sign-in",
-  "/auth/callback?code=x", `/media/${id}/file`, "/api/ready", "/no-such-page"]) {
+  "/auth/callback?code=x", `/media/${id}/file`, `/_next/image?url=%2Fmedia%2F${id}%2Ffile&w=640&q=75`, "/api/ready", "/no-such-page"]) {
   const response = await get(path);
   const body = await response.text();
   check(`${path} is closed`, response.status === 401 && body.length < 200, response.status);

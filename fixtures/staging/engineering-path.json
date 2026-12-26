@@ -1,0 +1,305 @@
+{
+  "notice": "Fixtures for the private staging copy. Not catalogue content and never loaded into any other project.",
+  "steps": [
+    {
+      "card": {
+        "slug": "fixture-turning-force",
+        "topic": "machines-and-mechanisms",
+        "sourceUrl": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/torque-moment/",
+        "sourceName": "NASA Glenn Research Center",
+        "title": "Test fixture: Why a door handle is far from the hinge",
+        "summary": "A push far from the hinge turns a door more easily than the same push close to it. The page explains turning force, called torque, and how to work it out from the force and the distance.",
+        "takeaways": [
+          "Torque is the force multiplied by its perpendicular distance from the pivot.",
+          "Twice the distance needs half the push for the same turning force."
+        ],
+        "nextStep": "Push a door open near the handle, then near the hinge, and compare how hard you had to push.",
+        "minutes": 5,
+        "level": "beginner"
+      },
+      "quiz": {
+        "slug": "fixture-turning-force-quiz",
+        "title": "Test fixture: Turning force",
+        "valueLevel": "grow",
+        "difficulty": "beginner",
+        "reflection": "Which tool at home would be easier to use with a longer handle, and what would get worse?",
+        "aiAssisted": true,
+        "questions": [
+          {
+            "concept": "where-to-push",
+            "purpose": "understanding",
+            "kind": "single_choice",
+            "stem": "Where can you push a door most gently and still make it swing?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Close to the hinge"
+              },
+              {
+                "id": "b",
+                "text": "Far from the hinge"
+              },
+              {
+                "id": "c",
+                "text": "It makes no difference"
+              }
+            ],
+            "answer": [
+              "b"
+            ],
+            "explanation": "The further you are from the hinge, the smaller the push you need.",
+            "source": {
+              "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/torque-moment/",
+              "title": "Torque (Moment), NASA Glenn Research Center",
+              "passage": "As you get farther from the hinge, you can apply a smaller force to make the door swing."
+            }
+          },
+          {
+            "concept": "what-torque-is",
+            "purpose": "understanding",
+            "kind": "single_choice",
+            "stem": "What is torque?",
+            "options": [
+              {
+                "id": "a",
+                "text": "The weight of the thing that turns"
+              },
+              {
+                "id": "b",
+                "text": "How fast something is turning"
+              },
+              {
+                "id": "c",
+                "text": "Force multiplied by its perpendicular distance from the pivot"
+              }
+            ],
+            "answer": [
+              "c"
+            ],
+            "explanation": "Both matter: how hard you push, and how far from the pivot you push.",
+            "source": {
+              "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/torque-moment/",
+              "title": "Torque (Moment), NASA Glenn Research Center",
+              "passage": "The product of the force and the perpendicular distance to a pivot (or hinge) is called the torque or the moment."
+            }
+          },
+          {
+            "concept": "through-the-pivot",
+            "purpose": "understanding",
+            "kind": "true_false",
+            "stem": "Pushing on the edge of a door, straight towards its hinge, makes it swing.",
+            "options": [
+              {
+                "id": "t",
+                "text": "True"
+              },
+              {
+                "id": "f",
+                "text": "False"
+              }
+            ],
+            "answer": [
+              "f"
+            ],
+            "explanation": "The push goes straight through the pivot, so its distance from the pivot is zero, and so is the torque.",
+            "source": {
+              "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/torque-moment/",
+              "title": "Torque (Moment), NASA Glenn Research Center",
+              "passage": "if you push on the edge of the door, towards the hinge, the door doesn’t move because the torque is zero."
+            }
+          },
+          {
+            "concept": "work-out-torque",
+            "purpose": "application",
+            "kind": "numeric",
+            "stem": "You push at right angles on a spanner with 20 newtons, 0.3 metres from the bolt. How many newton metres of torque is that?",
+            "options": [],
+            "answer": {
+              "value": 6,
+              "tolerance": 0.01
+            },
+            "explanation": "20 newtons multiplied by 0.3 metres is 6 newton metres.",
+            "source": {
+              "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/torque-moment/",
+              "title": "Torque (Moment), NASA Glenn Research Center",
+              "passage": "In this case, the perpendicular distance is the actual length of the bar and the torque is equal to the product of the length and the force."
+            }
+          },
+          {
+            "concept": "work-out-force",
+            "purpose": "application",
+            "kind": "numeric",
+            "stem": "Another bolt needs 12 newton metres. You push at right angles, 0.6 metres from it. How many newtons do you need?",
+            "options": [],
+            "answer": {
+              "value": 20,
+              "tolerance": 0.01
+            },
+            "explanation": "Torque is force times distance, so the force is 12 divided by 0.6, which is 20 newtons.",
+            "source": {
+              "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/torque-moment/",
+              "title": "Torque (Moment), NASA Glenn Research Center",
+              "passage": "In this case, the perpendicular distance is the actual length of the bar and the torque is equal to the product of the length and the force."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "card": {
+        "slug": "fixture-balance-point",
+        "topic": "design-and-testing",
+        "sourceUrl": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/center-of-gravity/",
+        "sourceName": "NASA Glenn Research Center",
+        "title": "Test fixture: Find the balance point of anything",
+        "summary": "Every object has a centre of gravity, the average place where its weight acts. The page shows why engineers need to know where it is, and two ways to find it with no calculation at all.",
+        "takeaways": [
+          "The centre of gravity is the average location of an object's weight.",
+          "Hang a shape from two points and mark the vertical lines. They cross at its centre of gravity."
+        ],
+        "nextStep": "Balance a pencil on one finger, then add a rubber to one end and find the new balance point.",
+        "minutes": 6,
+        "level": "beginner"
+      },
+      "quiz": {
+        "slug": "fixture-balance-point-quiz",
+        "title": "Test fixture: Balance point",
+        "valueLevel": "grow",
+        "difficulty": "beginner",
+        "reflection": "Where is the balance point of a bag you carry often, and could you pack it better?",
+        "aiAssisted": true,
+        "questions": [
+          {
+            "concept": "what-it-is",
+            "purpose": "understanding",
+            "kind": "single_choice",
+            "stem": "What is an object's centre of gravity?",
+            "options": [
+              {
+                "id": "a",
+                "text": "The average location of its weight"
+              },
+              {
+                "id": "b",
+                "text": "Its heaviest part"
+              },
+              {
+                "id": "c",
+                "text": "The point touching the ground"
+              }
+            ],
+            "answer": [
+              "a"
+            ],
+            "explanation": "It is an average over the whole object, so it need not be at the heaviest part.",
+            "source": {
+              "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/center-of-gravity/",
+              "title": "Center of Gravity, NASA Glenn Research Center",
+              "passage": "The center of gravity is the average location of the weight of an object."
+            }
+          },
+          {
+            "concept": "turning-in-flight",
+            "purpose": "understanding",
+            "kind": "true_false",
+            "stem": "In flight, an aeroplane turns about its centre of gravity.",
+            "options": [
+              {
+                "id": "t",
+                "text": "True"
+              },
+              {
+                "id": "f",
+                "text": "False"
+              }
+            ],
+            "answer": [
+              "t"
+            ],
+            "explanation": "Nothing pins an aeroplane in the air, so it rotates about its centre of gravity.",
+            "source": {
+              "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/center-of-gravity/",
+              "title": "Center of Gravity, NASA Glenn Research Center",
+              "passage": "In flight, both airplanes and rockets rotate about their centers of gravity."
+            }
+          },
+          {
+            "concept": "line-of-symmetry",
+            "purpose": "understanding",
+            "kind": "single_choice",
+            "stem": "A shape is made of one even material and has a line of symmetry. Where is its centre of gravity?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Always outside the shape"
+              },
+              {
+                "id": "b",
+                "text": "Somewhere on that line"
+              },
+              {
+                "id": "c",
+                "text": "At its widest edge"
+              }
+            ],
+            "answer": [
+              "b"
+            ],
+            "explanation": "The two sides weigh the same, so the balance point has to be on the line between them.",
+            "source": {
+              "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/center-of-gravity/",
+              "title": "Center of Gravity, NASA Glenn Research Center",
+              "passage": "If the object has a line (or plane) of symmetry, the cg lies on the line of symmetry."
+            }
+          },
+          {
+            "concept": "even-plank",
+            "purpose": "application",
+            "kind": "numeric",
+            "stem": "An even plank is 50 centimetres long. How many centimetres from one end does it balance?",
+            "options": [],
+            "answer": {
+              "value": 25,
+              "tolerance": 0.1
+            },
+            "explanation": "For one even material it is the average position, so half of 50.",
+            "source": {
+              "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/center-of-gravity/",
+              "title": "Center of Gravity, NASA Glenn Research Center",
+              "passage": "For a solid block of uniform material, the center of gravity is simply at the average location of the physical dimensions."
+            }
+          },
+          {
+            "concept": "odd-shape",
+            "purpose": "application",
+            "kind": "single_choice",
+            "stem": "You cut an odd shape out of card. How can you find its centre of gravity?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Halve its longest side"
+              },
+              {
+                "id": "b",
+                "text": "Weigh it twice and take the average"
+              },
+              {
+                "id": "c",
+                "text": "Hang it from two points, mark both vertical lines, and see where they cross"
+              }
+            ],
+            "answer": [
+              "c"
+            ],
+            "explanation": "The centre of gravity hangs directly below each point, so it is on both lines.",
+            "source": {
+              "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/center-of-gravity/",
+              "title": "Center of Gravity, NASA Glenn Research Center",
+              "passage": "The center of gravity is the point where the lines intersect. This procedure works well for irregularly shaped objects that are hard to balance."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

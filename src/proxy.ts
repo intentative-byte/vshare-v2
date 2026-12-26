@@ -47,8 +47,8 @@ export async function proxy(request: NextRequest) {
     const refused = accessRefused(request.headers.get("authorization"));
     if (refused) return refused;
   }
-  // Our own media sets its own headers and needs no session refresh.
-  if (pathname.startsWith("/media/")) return NextResponse.next();
+  // Media, resized or not, sets its own headers and needs no session refresh.
+  if (pathname.startsWith("/media/") || pathname === "/_next/image") return NextResponse.next();
 
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const policy = contentSecurityPolicy(nonce, process.env.NODE_ENV !== "production");
@@ -70,5 +70,5 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // The producer interface and the scheduled job are not pages: each checks its
   // own credential, and a proxied upload would be cut at 10 MB.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/intake/|api/internal/).*)"],
+  matcher: ["/((?!_next/static|favicon.ico|api/intake/|api/internal/).*)"],
 };
