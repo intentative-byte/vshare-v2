@@ -1,0 +1,157 @@
+{
+  "slug": "the-measure-of-a-shadow-quiz",
+  "title": "How do you measure the whole Earth?",
+  "valueLevel": "explore",
+  "difficulty": "beginner",
+  "reflection": "What feels too big to measure in your life? Which small, honest piece of it could you measure first?",
+  "aiAssisted": true,
+  "questions": [
+    {
+      "concept": "part-of-a-circle",
+      "purpose": "understanding",
+      "kind": "single_choice",
+      "stem": "The shadow in Alexandria made an angle of about 7.2 degrees. What share of a full circle is that?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One-fifth"
+        },
+        {
+          "id": "b",
+          "text": "One-fiftieth"
+        },
+        {
+          "id": "c",
+          "text": "One-half"
+        }
+      ],
+      "answer": [
+        "b"
+      ],
+      "explanation": "A full circle is 360 degrees, and 360 divided by 7.2 is 50. So the angle is one of fifty equal parts.",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/Eratosthenes",
+        "title": "Eratosthenes, Wikipedia",
+        "passage": "According to Cleomedes, Eratosthenes then measured the shadow's angle to be about 7.2 degrees, which is 1/50 of a full circle, and reasoned using alternate interior angles that this angle represented the portion of Earth's curvature between the two cities."
+      }
+    },
+    {
+      "concept": "angle-and-distance",
+      "purpose": "understanding",
+      "kind": "true_false",
+      "stem": "If the angle is one-fiftieth of a circle, the distance between the two cities is one-fiftieth of the way around the Earth.",
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "answer": [
+        "true"
+      ],
+      "explanation": "That was the big step. The angle and the distance are the same share of a whole circle, so knowing one tells you the other.",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/Eratosthenes",
+        "title": "Eratosthenes, Wikipedia",
+        "passage": "According to Cleomedes, Eratosthenes then measured the shadow's angle to be about 7.2 degrees, which is 1/50 of a full circle, and reasoned using alternate interior angles that this angle represented the portion of Earth's curvature between the two cities."
+      }
+    },
+    {
+      "concept": "scale-up",
+      "purpose": "application",
+      "kind": "numeric",
+      "stem": "The cities were about 5,000 stades apart. If that is one-fiftieth of the whole, how many stades is it all the way round?",
+      "options": [],
+      "answer": {
+        "value": 250000,
+        "tolerance": 0
+      },
+      "explanation": "There are fifty equal parts, so multiply one part by fifty: 5,000 × 50 = 250,000 stades.",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/Eratosthenes",
+        "title": "Eratosthenes, Wikipedia",
+        "passage": "Eratosthenes multiplied this number by 50 and arrived at a total of roughly 250,000 stadia for the Earth's circumference."
+      }
+    },
+    {
+      "concept": "assumptions",
+      "purpose": "understanding",
+      "kind": "multiple_choice",
+      "stem": "Which of these did the method depend on?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The sun being so far away that its rays are almost parallel"
+        },
+        {
+          "id": "b",
+          "text": "Knowing the distance between the two cities"
+        },
+        {
+          "id": "c",
+          "text": "Sailing all the way round the world"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": "He needed the distance, and he assumed the sun's rays were parallel. He never had to travel round the Earth, which was the point.",
+      "source": {
+        "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/",
+        "title": "Eratosthenes, MacTutor History of Mathematics",
+        "passage": "Eratosthenes compared the noon shadow at midsummer between Syene (now Aswan on the Nile in Egypt) and Alexandria. He assumed that the sun was so far away that its rays were essentially parallel, and then with a knowledge of the distance between Syene and Alexandria, he gave the length of the circumference of the Earth as 250,000 stadia."
+      }
+    },
+    {
+      "concept": "use-a-part",
+      "purpose": "application",
+      "kind": "numeric",
+      "stem": "You count 12 people in one of 20 equal rows of seats, and the other rows look just as full. Use the same idea: about how many people are there?",
+      "options": [],
+      "answer": {
+        "value": 240,
+        "tolerance": 0
+      },
+      "explanation": "One row is one-twentieth of the room, so 12 × 20 = 240. It is an estimate, because the other rows only look the same.",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/Eratosthenes",
+        "title": "Eratosthenes, Wikipedia",
+        "passage": "Eratosthenes multiplied this number by 50 and arrived at a total of roughly 250,000 stadia for the Earth's circumference."
+      }
+    },
+    {
+      "concept": "why-an-estimate",
+      "purpose": "understanding",
+      "kind": "single_choice",
+      "stem": "Why do people still argue about how close his answer was?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nobody is sure exactly how long a stade was"
+        },
+        {
+          "id": "b",
+          "text": "The Earth has changed size"
+        },
+        {
+          "id": "c",
+          "text": "He never gave an answer"
+        }
+      ],
+      "answer": [
+        "a"
+      ],
+      "explanation": "His answer was in stades. Without knowing the exact length of a stade, we cannot be sure how it compares with today's measurement.",
+      "source": {
+        "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/",
+        "title": "Eratosthenes, MacTutor History of Mathematics",
+        "passage": "Eratosthenes compared the noon shadow at midsummer between Syene (now Aswan on the Nile in Egypt) and Alexandria. He assumed that the sun was so far away that its rays were essentially parallel, and then with a knowledge of the distance between Syene and Alexandria, he gave the length of the circumference of the Earth as 250,000 stadia. Of course how accurate this value is depends on the length of the stadium and scholars have argued over this for a long time."
+      }
+    }
+  ]
+}

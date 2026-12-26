@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Card } from "@/modules/content";
+import { valueLevel, type Card } from "@/modules/content";
 
 /** A value card in a list: enough to decide whether to open it. */
 export function CardListItem({ card }: { card: Card }) {
@@ -11,6 +11,7 @@ export function CardListItem({ card }: { card: Card }) {
       <h3 className="font-display text-lg font-bold text-white">{card.title}</h3>
       <p className="mt-2 text-sm text-silver">{card.summary}</p>
       <p className="tabular mt-4 flex flex-wrap gap-x-3 text-xs font-semibold tracking-wide text-silver-dim uppercase">
+        {card.valueLevel ? <span className="text-gold">Ages {valueLevel(card.valueLevel).ages}{card.valueLevel === "master" ? "" : " and up"}</span> : null}
         <span>{card.level}</span>
         <span>{card.estimatedMinutes} min</span>
         <span>{card.source.name}</span>

@@ -72,6 +72,11 @@ export function SignInForm({ next, isGuest, initialError }: SignInFormProps) {
         error={fieldError}
       />
 
+      <p className="mt-3 text-sm text-silver">
+        Accounts are for people aged 18 or over. By continuing you confirm that you are. You can read, watch and
+        practise without one.
+      </p>
+
       <Button type="submit" size="lg" className="mt-4 w-full" disabled={isPending || email === ""}>
         {isPending ? "Sending…" : isGuest ? "Keep my progress" : "Email me a link"}
       </Button>

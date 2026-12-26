@@ -11,7 +11,7 @@ import { asService, localEnv, signInAs, TEST_IDENTITIES } from "./support/local-
  * One piece of real work from each producer, from upload to release and back.
  *
  * Real services on 127.0.0.1 (scripts/local-stack.mjs), a real browser, a real
- * episode and a real artwork. The media is never stored in Git, so the suite
+ * video and a real artwork. The media is never stored in Git, so the suite
  * reads it from ORIGINALS_FIXTURES and skips, saying so, when it is not there.
  * docs/VSHARES_ORIGINALS_INTAKE.md has the commands.
  */
@@ -20,14 +20,14 @@ const env = localEnv();
 const folder = process.env.ORIGINALS_FIXTURES ?? "";
 const secret = process.env.INTAKE_WORKER_SECRET ?? "";
 const databaseUrl = process.env.LOCAL_DATABASE_URL ?? "";
-const GENESIS = "battles-of-value-genesis-01";
+const SHADOW = "the-measure-of-a-shadow";
 const SPROUT = "from-the-tiniest-sprout";
-const ready = env !== null && secret !== "" && databaseUrl !== "" && existsSync(join(folder, `${GENESIS}.json`));
+const VIDEO = "wisdom-files-the-measure-of-a-shadow";
+const ready = env !== null && secret !== "" && databaseUrl !== "" && existsSync(join(folder, `${VIDEO}.mp4`));
 
 const run = promisify(execFile);
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
-const manifestOf = (id: string) =>
-  JSON.parse(readFileSync(id === SPROUT ? `docs/intake/${SPROUT}.json` : join(folder, `${id}.json`), "utf8"));
+const manifestOf = (id: string) => JSON.parse(readFileSync(`docs/intake/${id}.json`, "utf8"));
 
 test.describe.configure({ mode: "serial" });
 
@@ -133,43 +133,51 @@ test.describe("originals, from upload to release", () => {
     expect((await response.json()).error.message).toContain("refused");
   });
 
-  test("Dot uploads the Genesis episode in the studio", async ({ browser }) => {
+  test("Dot uploads the video in the studio", async ({ browser }) => {
     const page = await founder(browser);
     await page.goto("/studio");
     await accessible(page);
-    await page.getByLabel("Manifests and files").setInputFiles(join(folder, `${GENESIS}.json`));
+    // The committed manifest says Claude made it. The studio sends as the
+    // person signed in, so this copy differs in that one field.
+    const manifest = {
+      name: `${SHADOW}.json`,
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ ...manifestOf(SHADOW), producer: "dot" })),
+    };
+    const file = (end: string, mimeType: string) => ({ name: VIDEO + end, mimeType, buffer: readFileSync(join(folder, VIDEO + end)) });
+    await page.getByLabel("Manifests and files").setInputFiles(manifest);
     await page.getByRole("button", { name: "Submit for review" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "not chosen" })).toBeVisible();
-    await page.getByLabel("Manifests and files").setInputFiles([".json", ".mp4", ".vtt"].map((end) => join(folder, GENESIS + end)));
+    await page.getByLabel("Manifests and files").setInputFiles([manifest, file(".mp4", "video/mp4"), file(".vtt", "text/vtt")]);
     await page.getByRole("button", { name: "Submit for review" }).click();
     await expect(page.getByText("Received. Waiting to be checked")).toBeVisible();
   });
 
   test("a lost file and a dead worker are both recovered from", async ({ request }) => {
-    const [sub] = await asService<Array<{ id: string }>>(env!, `/rest/v1/intake_submissions?content_key=eq.${GENESIS}&select=id`);
+    const [sub] = await asService<Array<{ id: string }>>(env!, `/rest/v1/intake_submissions?content_key=eq.${SHADOW}&select=id`);
     const [stored] = await asService<Array<{ storage_key: string }>>(env!, `/rest/v1/intake_files?submission_id=eq.${sub!.id}&role=eq.captions&select=storage_key`);
     const object = `/storage/v1/object/vshares-originals/${stored!.storage_key}`;
     await asService(env!, object, { method: "DELETE" });
 
     const first = await tick(request);
-    expect(first.checked).toContainEqual({ contentId: GENESIS, state: "queued" });
+    expect(first.checked).toContainEqual({ contentId: SHADOW, state: "queued" });
     expect(first.checked).toContainEqual({ contentId: SPROUT, state: "in_review" });
 
     await fetch(`${env!.supabaseUrl}${object}`, {
       method: "POST",
       headers: { apikey: env!.serviceKey, authorization: `Bearer ${env!.serviceKey}`, "content-type": "text/vtt" },
-      body: readFileSync(join(folder, `${GENESIS}.vtt`)),
+      body: readFileSync(join(folder, `${VIDEO}.vtt`)),
     });
     await asService(env!, `/rest/v1/intake_submissions?id=eq.${sub!.id}`, { method: "PATCH", body: { next_attempt_at: new Date().toISOString() } });
     // A worker takes the job and dies: its one-second lease runs out.
     await asService(env!, "/rest/v1/rpc/intake_claim", { method: "POST", body: { p_lease_seconds: 1 } });
     await new Promise((resolve) => setTimeout(resolve, 1500));
-    expect((await tick(request)).checked).toEqual([{ contentId: GENESIS, state: "in_review" }]);
+    expect((await tick(request)).checked).toEqual([{ contentId: SHADOW, state: "in_review" }]);
   });
 
   test("drafts are invisible to the public, by every route", async ({ request, page }) => {
     media = {};
-    for (const slug of [GENESIS, SPROUT]) {
+    for (const slug of [SHADOW, SPROUT]) {
       const { id, status } = await card(slug);
       expect(status).toBe("draft");
       const [row] = await asService<Array<{ id: string; storage_key: string }>>(env!, `/rest/v1/first_party_media?content_id=eq.${id}&select=id,storage_key`);
@@ -200,7 +208,7 @@ test.describe("originals, from upload to release", () => {
       return item;
     };
     const independent = await reviewer(browser);
-    const item = await decide(independent, "The First Move", "Watched the episode through and compared the poem with the source.");
+    const item = await decide(independent, "The Measure of a Shadow", "Watched it through and compared every number with the sources.");
     // Staff can preview a draft: the file loads for them and nobody else.
     await expect.poll(() => item.locator("video").evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThan(0);
     await decide(await founder(browser), "From the Tiniest Sprout", "Checked the line against Legge and looked at the artwork.");
@@ -211,12 +219,12 @@ test.describe("originals, from upload to release", () => {
     await admin.goto("/admin/originals");
     await expect(admin.getByRole("button", { name: /Approve release of From the Tiniest Sprout/ })).toBeDisabled();
     // The real check, against the real sources, one named card at a time.
-    for (const slug of [GENESIS, SPROUT]) {
+    for (const slug of [SHADOW, SPROUT]) {
       const { stdout } = await run("node", ["scripts/check-links.mjs", `--slug=${slug}`], { env: { ...process.env, DATABASE_URL: databaseUrl } });
       expect(stdout).toContain("1/1 reachable");
     }
     await admin.reload();
-    for (const title of ["The First Move", "From the Tiniest Sprout"]) {
+    for (const title of ["The Measure of a Shadow", "From the Tiniest Sprout"]) {
       await admin.getByRole("button", { name: new RegExp(`Approve release of .*${title}`) }).click();
       await expect(admin.getByRole("status")).toHaveText("Release approved for this exact file.");
     }
@@ -240,7 +248,7 @@ test.describe("originals, from upload to release", () => {
     expect(await video.evaluate((v: HTMLVideoElement) => [v.paused, v.autoplay, v.loop, v.currentTime])).toEqual([true, false, false, 0]);
     await accessible(page);
 
-    await page.goto(`/c/${GENESIS}`);
+    await page.goto(`/c/${SHADOW}`);
     await expect(page.getByText(/^Fiction\./)).toBeVisible();
     await expect(page.getByText(/Created by Dot Davinci/)).toBeVisible();
     await accessible(page);
@@ -250,15 +258,15 @@ test.describe("originals, from upload to release", () => {
       return v.play();
     });
     await expect.poll(() => player.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.5);
-    expect(await player.evaluate((v: HTMLVideoElement) => [v.videoWidth, v.videoHeight, Math.round(v.duration)])).toEqual([720, 1280, 29]);
-    await expect.poll(() => player.evaluate((v: HTMLVideoElement) => [v.textTracks[0]?.mode, v.textTracks[0]?.cues?.length])).toEqual(["showing", 4]);
-    await player.evaluate((v: HTMLVideoElement) => void (v.currentTime = 25));
-    await expect.poll(() => player.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(25);
+    expect(await player.evaluate((v: HTMLVideoElement) => [v.videoWidth, v.videoHeight, Math.round(v.duration)])).toEqual([1080, 1920, 58]);
+    await expect.poll(() => player.evaluate((v: HTMLVideoElement) => [v.textTracks[0]?.mode, v.textTracks[0]?.cues?.length])).toEqual(["showing", 17]);
+    await player.evaluate((v: HTMLVideoElement) => void (v.currentTime = 40));
+    await expect.poll(() => player.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(40);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await player.evaluate((v: HTMLVideoElement) => v.pause());
     await page.getByRole("button", { name: "Read the transcript" }).click();
-    await expect(page.getByText("nor talk too wise").last()).toBeVisible();
-    await page.screenshot({ path: "test-results/originals-genesis-mobile.png" });
+    await expect(page.getByText("Find one honest piece").last()).toBeVisible();
+    await page.screenshot({ path: "test-results/originals-video-mobile.png" });
 
     await page.goto(`/c/${SPROUT}`);
     const art = page.getByRole("img", { name: /small bright green sprout/ });
@@ -267,11 +275,11 @@ test.describe("originals, from upload to release", () => {
     await page.screenshot({ path: "test-results/originals-sprout-mobile.png" });
     expect(requested.every((url) => url.startsWith("http://127.0.0.1:3100") || url.startsWith("data:") || url.startsWith("blob:"))).toBe(true);
 
-    const file = `/media/${media[GENESIS]}/file`;
+    const file = `/media/${media[SHADOW]}/file`;
     const whole = await request.get(file);
-    expect(sha256(await whole.body())).toBe(manifestOf(GENESIS).files.media.sha256);
+    expect(sha256(await whole.body())).toBe(manifestOf(SHADOW).files.media.sha256);
     const part = await request.get(file, { headers: { range: "bytes=100-199" } });
-    expect([part.status(), (await part.body()).length, part.headers()["content-range"]]).toEqual([206, 100, `bytes 100-199/${manifestOf(GENESIS).files.media.bytes}`]);
+    expect([part.status(), (await part.body()).length, part.headers()["content-range"]]).toEqual([206, 100, `bytes 100-199/${manifestOf(SHADOW).files.media.bytes}`]);
     expect((await request.get(file, { headers: { "if-none-match": whole.headers().etag! } })).status()).toBe(304);
     expect(whole.headers()).toMatchObject({ "content-type": "video/mp4", "x-content-type-options": "nosniff", "cache-control": "private, no-cache" });
   });
@@ -281,9 +289,9 @@ test.describe("originals, from upload to release", () => {
     await admin.goto("/admin/originals");
     await admin.getByRole("button", { name: "Turn emergency stop on" }).click();
     await expect(admin.getByRole("status")).toHaveText("Emergency stop is now on.");
-    const file = `/media/${media[GENESIS]}/file`;
+    const file = `/media/${media[SHADOW]}/file`;
     expect((await request.get(file)).status()).toBe(404);
-    expect((await request.get(file, { headers: { "if-none-match": `"${manifestOf(GENESIS).files.media.sha256}"` } })).status()).toBe(404);
+    expect((await request.get(file, { headers: { "if-none-match": `"${manifestOf(SHADOW).files.media.sha256}"` } })).status()).toBe(404);
     expect((await api(request, "POST", "batches", batch([manifestOf(SPROUT)]))).status()).toBe(503);
     await admin.getByRole("button", { name: "Turn emergency stop off" }).click();
     await expect(admin.getByRole("status")).toHaveText("Emergency stop is now off.");
@@ -307,15 +315,15 @@ test.describe("originals, from upload to release", () => {
   test("a faulty episode is taken down, and its history stays", async ({ browser, request, page }) => {
     const admin = await founder(browser);
     await admin.goto("/admin/originals");
-    const row = admin.getByRole("listitem").filter({ hasText: GENESIS }).first();
+    const row = admin.getByRole("listitem").filter({ hasText: SHADOW }).first();
     await row.getByLabel("Reason for taking it down").fill("The caption at the end is wrong.");
     await row.getByRole("button", { name: "Take down and revoke the file" }).click();
     await expect(admin.getByRole("status")).toContainText("can no longer be played");
-    expect((await request.get(`/media/${media[GENESIS]}/file`)).status()).toBe(404);
-    expect((await request.get(`/c/${GENESIS}`)).status()).toBe(404);
+    expect((await request.get(`/media/${media[SHADOW]}/file`)).status()).toBe(404);
+    expect((await request.get(`/c/${SHADOW}`)).status()).toBe(404);
     await page.goto("/learn");
     await expect(page.locator("video")).toHaveCount(0);
-    const { id } = await card(GENESIS);
+    const { id } = await card(SHADOW);
     expect(await asService(env!, `/rest/v1/editorial_decisions?content_id=eq.${id}&select=id`)).toHaveLength(1);
     const actions = await asService<Array<{ action: string }>>(env!, `/rest/v1/audit_log?target_id=eq.${id}&select=action&order=id`);
     expect(actions.map((a) => a.action)).toEqual(["card.link_check", "release.approved", "card.approve", "card.archive", "media.revoked"]);

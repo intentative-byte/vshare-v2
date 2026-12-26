@@ -80,3 +80,5 @@ export {
   allTopics as allSeedTopics,
   findCategory as findSeedCategory,
 } from "./taxonomy";
+
+export { isValueLevel, suits, valueLevel, valueLevels, type ValueLevel } from "./value-levels";

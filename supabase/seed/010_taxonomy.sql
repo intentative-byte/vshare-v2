@@ -270,3 +270,371 @@ insert into public.topics (category_id, slug, name, sort_order)
 values ((select id from public.categories where slug = 'learning-how-to-learn'), 'study-planning', 'Study planning', 4)
 on conflict (slug) do update
 set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.categories (slug, name, description, sort_order, is_high_impact)
+values ('mathematics', 'Mathematics', 'Numbers, shapes and reasoning, from counting to proof, with the why as well as the how.', 8, false)
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description,
+    sort_order = excluded.sort_order,
+    is_high_impact = excluded.is_high_impact;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'mathematics'), 'number-sense', 'Number sense', 0)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'mathematics'), 'measurement-and-estimation', 'Measurement and estimation', 1)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'mathematics'), 'algebra-and-patterns', 'Algebra and patterns', 2)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'mathematics'), 'geometry-and-space', 'Geometry and space', 3)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'mathematics'), 'probability-and-statistics', 'Probability and statistics', 4)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'mathematics'), 'logic-and-proof', 'Logic and proof', 5)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.categories (slug, name, description, sort_order, is_high_impact)
+values ('english-and-languages', 'English and Languages', 'Reading, writing and speaking well, in English and in other languages.', 9, false)
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description,
+    sort_order = excluded.sort_order,
+    is_high_impact = excluded.is_high_impact;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'english-and-languages'), 'reading-skills', 'Reading skills', 0)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'english-and-languages'), 'grammar-and-punctuation', 'Grammar and punctuation', 1)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'english-and-languages'), 'vocabulary', 'Vocabulary', 2)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'english-and-languages'), 'creative-writing', 'Creative writing', 3)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'english-and-languages'), 'learning-a-language', 'Learning a language', 4)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.categories (slug, name, description, sort_order, is_high_impact)
+values ('science', 'Science', 'How the natural world works, and how anyone could check.', 10, false)
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description,
+    sort_order = excluded.sort_order,
+    is_high_impact = excluded.is_high_impact;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'science'), 'physics', 'Physics', 0)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'science'), 'chemistry', 'Chemistry', 1)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'science'), 'biology', 'Biology', 2)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'science'), 'earth-and-environment', 'Earth and environment', 3)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'science'), 'astronomy-and-space', 'Astronomy and space', 4)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'science'), 'how-science-works', 'How science works', 5)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.categories (slug, name, description, sort_order, is_high_impact)
+values ('engineering', 'Engineering', 'How things are designed, built, tested and made to last.', 11, false)
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description,
+    sort_order = excluded.sort_order,
+    is_high_impact = excluded.is_high_impact;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'engineering'), 'design-and-testing', 'Design and testing', 0)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'engineering'), 'structures-and-materials', 'Structures and materials', 1)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'engineering'), 'machines-and-mechanisms', 'Machines and mechanisms', 2)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'engineering'), 'electronics-and-circuits', 'Electronics and circuits', 3)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'engineering'), 'energy-systems', 'Energy systems', 4)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.categories (slug, name, description, sort_order, is_high_impact)
+values ('sport', 'Sport', 'The skills, rules, tactics and history of sport, for playing and for watching.', 12, true)
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description,
+    sort_order = excluded.sort_order,
+    is_high_impact = excluded.is_high_impact;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'sport'), 'training-and-technique', 'Training and technique', 0)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'sport'), 'rules-and-tactics', 'Rules and tactics', 1)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'sport'), 'teamwork-in-sport', 'Teamwork in sport', 2)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'sport'), 'history-of-sport', 'History of sport', 3)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.categories (slug, name, description, sort_order, is_high_impact)
+values ('cooking', 'Cooking', 'Feeding yourself and other people well, safely and without waste.', 13, true)
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description,
+    sort_order = excluded.sort_order,
+    is_high_impact = excluded.is_high_impact;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'cooking'), 'kitchen-basics', 'Kitchen basics', 0)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'cooking'), 'food-safety', 'Food safety', 1)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'cooking'), 'everyday-meals', 'Everyday meals', 2)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'cooking'), 'baking', 'Baking', 3)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'cooking'), 'food-science', 'The science of cooking', 4)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.categories (slug, name, description, sort_order, is_high_impact)
+values ('history', 'History', 'What happened, how we know, and what people still disagree about.', 14, false)
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description,
+    sort_order = excluded.sort_order,
+    is_high_impact = excluded.is_high_impact;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'history'), 'ancient-worlds', 'Ancient worlds', 0)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'history'), 'people-and-ideas', 'People and ideas', 1)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'history'), 'social-history', 'Everyday life in the past', 2)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'history'), 'modern-history', 'Modern history', 3)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'history'), 'working-with-evidence', 'Working with evidence', 4)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.categories (slug, name, description, sort_order, is_high_impact)
+values ('culture-and-society', 'Culture and Society', 'How people live, believe, celebrate and organise themselves around the world.', 15, false)
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description,
+    sort_order = excluded.sort_order,
+    is_high_impact = excluded.is_high_impact;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'culture-and-society'), 'world-cultures', 'World cultures', 0)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'culture-and-society'), 'philosophy-and-ethics', 'Philosophy and ethics', 1)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'culture-and-society'), 'religions-and-beliefs', 'Religions and beliefs', 2)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'culture-and-society'), 'citizenship', 'Citizenship', 3)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'culture-and-society'), 'geography-and-places', 'Geography and places', 4)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.categories (slug, name, description, sort_order, is_high_impact)
+values ('arts', 'Arts', 'Making and understanding pictures, music, stories, film and performance.', 16, false)
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description,
+    sort_order = excluded.sort_order,
+    is_high_impact = excluded.is_high_impact;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'arts'), 'drawing-and-painting', 'Drawing and painting', 0)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'arts'), 'music', 'Music', 1)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'arts'), 'photography-and-film', 'Photography and film', 2)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'arts'), 'design-and-craft', 'Design and craft', 3)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'arts'), 'literature-and-theatre', 'Literature and theatre', 4)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.categories (slug, name, description, sort_order, is_high_impact)
+values ('trades-and-making', 'Trades and Making', 'Practical skills with tools, materials and buildings, and knowing when to call a professional.', 17, true)
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description,
+    sort_order = excluded.sort_order,
+    is_high_impact = excluded.is_high_impact;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'trades-and-making'), 'tools-and-safety', 'Tools and safety', 0)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'trades-and-making'), 'woodwork', 'Woodwork', 1)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'trades-and-making'), 'home-repair', 'Home repair', 2)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'trades-and-making'), 'growing-and-gardening', 'Growing and gardening', 3)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'trades-and-making'), 'sewing-and-mending', 'Sewing and mending', 4)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.categories (slug, name, description, sort_order, is_high_impact)
+values ('life-skills', 'Life Skills', 'The everyday things nobody quite teaches you.', 18, false)
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description,
+    sort_order = excluded.sort_order,
+    is_high_impact = excluded.is_high_impact;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'life-skills'), 'everyday-admin', 'Everyday admin', 0)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'life-skills'), 'problem-solving', 'Problem solving', 1)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'life-skills'), 'resilience', 'Resilience', 2)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'life-skills'), 'relationships-and-boundaries', 'Relationships and boundaries', 3)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;
+
+insert into public.topics (category_id, slug, name, sort_order)
+values ((select id from public.categories where slug = 'life-skills'), 'travel-and-getting-around', 'Travel and getting around', 4)
+on conflict (slug) do update
+set name = excluded.name, sort_order = excluded.sort_order;

@@ -11,6 +11,7 @@
  */
 
 export type NextBestRule =
+  | "review_due"
   | "finish_started"
   | "open_saved"
   | "continue_topic"
@@ -19,6 +20,8 @@ export type NextBestRule =
   | "nothing_left";
 
 export type NextBestFacts = {
+  /** Quizzes with ideas due to come round again, longest overdue first. */
+  dueReviews: Array<{ title: string; cardSlug: string; ideas: number }>;
   /** Opened but never completed, most recent first. */
   startedNotFinished: Array<{ contentId: string; slug: string; title: string; openedAt: string }>;
   /** Saved but never opened, most recent first. */
@@ -45,6 +48,19 @@ export type NextBestMove = {
 const sevenDays = 7 * 24 * 60 * 60 * 1000;
 
 export function nextBestMove(facts: NextBestFacts): NextBestMove {
+  // 0. Something about to be forgotten. It only helps at the right time.
+  const due = facts.dueReviews[0];
+
+  if (due) {
+    return {
+      rule: "review_due",
+      action: `Review “${due.title}”`,
+      reason: `${due.ideas} ${due.ideas === 1 ? "idea is" : "ideas are"} due to come round again, which is what makes them stick.`,
+      contentId: null,
+      href: `/c/${due.cardSlug}#quiz`,
+    };
+  }
+
   // 1. Something begun and left. Finishing beats starting.
   const started = facts.startedNotFinished.find(
     (entry) => facts.now - new Date(entry.openedAt).getTime() < sevenDays,

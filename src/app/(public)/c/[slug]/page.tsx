@@ -5,10 +5,15 @@ import { BrandLockup } from "@/components/shell/brand";
 import { ButtonLink } from "@/components/ui/button";
 import { HighImpactNotice } from "@/components/catalogue/high-impact-notice";
 import { CardActions } from "@/components/catalogue/card-actions";
+import { Explanations } from "@/components/learning/explanations";
+import { QuizPanel } from "@/components/learning/quiz-panel";
 import { OriginalDetails } from "@/components/originals/original-details";
 import { OriginalPlayer } from "@/components/originals/original-player";
 import { isDatabaseConfigured } from "@/platform/env";
-import { findPublishedCard } from "@/modules/content/server";
+import { valueLevel } from "@/modules/content";
+import { findPublishedCard, listExplanations } from "@/modules/content/server";
+import { listQuizzes } from "@/modules/learning/server";
+import { readViewer } from "@/modules/profiles";
 import { findPublicMedia } from "@/modules/originals/server";
 
 type Params = { slug: string };
@@ -45,7 +50,13 @@ export default async function CardPage({ params }: { params: Promise<Params> }) 
     notFound();
   }
 
-  const original = card.isOriginal ? await findPublicMedia(card.id) : null;
+  const [original, explanations, quizzes, viewer] = await Promise.all([
+    card.isOriginal ? findPublicMedia(card.id) : null,
+    listExplanations(card.versionId),
+    listQuizzes(card.id),
+    readViewer(),
+  ]);
+  const age = card.valueLevel ? valueLevel(card.valueLevel) : null;
 
   return (
     <div className="min-h-svh">
@@ -63,6 +74,10 @@ export default async function CardPage({ params }: { params: Promise<Params> }) 
             <span className="text-silver-dim">{card.level}</span>
             <span className="text-silver-dim">{card.estimatedMinutes} min</span>
             <span className="text-silver-dim">{original?.kind === "image" ? "artwork" : card.format}</span>
+          </p>
+
+          <p className="mt-2 text-sm text-silver">
+            {age ? `${age.name}: suits ages ${age.ages}${card.valueLevel === "master" ? "" : " and up"}` : "Age suitability not yet reviewed"}
           </p>
 
           <h1 className="mt-3 text-3xl text-white sm:text-4xl">{card.title}</h1>
@@ -96,10 +111,23 @@ export default async function CardPage({ params }: { params: Promise<Params> }) 
             </ul>
           </section>
 
+          {explanations.length > 0 ? <Explanations items={explanations} /> : null}
+
           <section className="mt-6 rounded-[var(--radius-card)] border border-gold/30 bg-raised p-5">
             <h2 className="text-lg text-white">Your next step</h2>
             <p className="mt-2 text-text">{card.nextStep}</p>
           </section>
+
+          {quizzes.length > 0 ? (
+            <section id="quiz" className="mt-8 scroll-mt-6" aria-labelledby="quiz-title">
+              <h2 id="quiz-title" className="text-lg text-white">
+                Check your understanding
+              </h2>
+              {quizzes.map((quiz) => (
+                <QuizPanel key={quiz.id} quiz={quiz} canKeep={viewer !== null && !viewer.isGuest} />
+              ))}
+            </section>
+          ) : null}
 
           <section className="mt-8 border-t border-border pt-6" aria-labelledby="source">
             <h2 id="source" className="text-sm font-semibold tracking-wide text-silver-dim uppercase">

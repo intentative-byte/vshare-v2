@@ -1,19 +1,38 @@
 /**
- * Learning module — RESERVED. No implementation, no tables.
+ * Learning module: quizzes, spaced review and the private Growth Board.
  *
- * Holds learning paths, modules, lessons, quizzes, quests and mastery from
- * the release after the first one. Documented here so the foundation does
- * not block it; nothing is built early.
+ * Anyone may practise and nothing is kept. Keeping results needs a registered
+ * account, which is for adults, so no record of a child's ability is ever made.
+ * Answer keys stay in the database: marking happens there.
  *
- * Planned public API:
- *   enrol(pathId)
- *   getNextStep()
- *   submitQuizAttempt(input)   graded on the server; answer keys are never
- *                              readable by any client
- *   getMastery(skillId)
- *
- * How it attaches to the foundation: lessons and quizzes are content items
- * with kind 'lesson', so the catalogue, interactions and feed memory need no
- * change. Completion events extend the existing analytics vocabulary.
+ * Safe for client components. Database reads live in ./server.
  */
-export {};
+export {
+  addExplanation,
+  answerQuestion,
+  approveExplanation,
+  approveQuiz,
+  checkAnswer,
+  draftWithModel,
+  finishAttempt,
+  resetLearning,
+  retireQuiz,
+  saveQuizDraft,
+  setValueLevel,
+  startAttempt,
+  undoAdaptation,
+} from "./actions";
+export { gain, metrics, scoreSubject, type Metric, type Reading, type SubjectEvidence, type SubjectScore } from "./score";
+export { quizDraftSchema, type QuizDraft } from "./schemas";
+export type {
+  Adaptation,
+  Answer,
+  AttemptResult,
+  CardForLevels,
+  DueReview,
+  LearningEvidence,
+  Marked,
+  Question,
+  Quiz,
+  QuizForReview,
+} from "./types";

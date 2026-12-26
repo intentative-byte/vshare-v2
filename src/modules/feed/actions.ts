@@ -1,5 +1,6 @@
 "use server";
 
+import { readEvidence } from "@/modules/learning/server";
 import { z } from "zod";
 import { defineAction } from "@/platform/action";
 import { fail, failWithDefault, ok } from "@/platform/result";
@@ -106,17 +107,18 @@ export const getNextBest = defineAction({
   name: "feed.getNextBest",
   access: "viewer",
   input: z.object({}).strict(),
-  handler: async () => {
-    const [preferences, factsResult] = await Promise.all([
+  handler: async (_input, { viewer }) => {
+    const [preferences, factsResult, evidence] = await Promise.all([
       readMyPreferences(),
       getNextBestFacts({}),
+      viewer && !viewer.isGuest ? readEvidence() : null,
     ]);
 
     const facts = factsResult.ok
       ? factsResult.data
       : { startedNotFinished: [], savedNotOpened: [] };
 
-    const move = await buildNextBestMove(facts, {
+    const move = await buildNextBestMove({ ...facts, dueReviews: evidence?.dueReviews ?? [] }, {
       personalisationEnabled: preferences?.personalisationEnabled ?? true,
       preferredMinutes: preferences?.sessionMinutes ?? 10,
     });

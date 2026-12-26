@@ -5,6 +5,8 @@ import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { HighImpactNotice } from "@/components/catalogue/high-impact-notice";
 import { CardListItem } from "@/components/catalogue/card-list-item";
+import { cn } from "@/components/ui/cn";
+import { isValueLevel, suits, valueLevels } from "@/modules/content";
 import { isDatabaseConfigured } from "@/platform/env";
 import { findCategoryWithTopics, listPublishedCardsInTopics } from "@/modules/content/server";
 
@@ -15,8 +17,15 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
   return { title: category.replace(/-/g, " ") };
 }
 
-export default async function CategoryPage({ params }: { params: Promise<Params> }) {
-  const { category: slug } = await params;
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<Params>;
+  searchParams: Promise<{ for?: string | string[] }>;
+}) {
+  const [{ category: slug }, query] = await Promise.all([params, searchParams]);
+  const chosen = isValueLevel(query.for) ? query.for : null;
 
   if (!isDatabaseConfigured()) {
     return (
@@ -37,7 +46,8 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
   }
 
   const { category, topics } = found;
-  const cards = await listPublishedCardsInTopics(topics.map((topic) => topic.id));
+  const all = await listPublishedCardsInTopics(topics.map((topic) => topic.id));
+  const cards = chosen ? all.filter((card) => suits(card.valueLevel, chosen)) : all;
   const filled = topics
     .map((topic) => ({ topic, cards: cards.filter((card) => card.topic.slug === topic.slug) }))
     .filter((group) => group.cards.length > 0);
@@ -60,10 +70,36 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
         ))}
       </ul>
 
+      <nav aria-label="Who it is for" className="mt-8">
+        <h2 className="text-lg text-white">Who is it for?</h2>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {[{ id: null, name: "Everything", ages: null }, ...valueLevels].map((level) => (
+            <li key={level.name}>
+              <Link
+                href={level.id ? `/explore/${category.slug}?for=${level.id}` : `/explore/${category.slug}`}
+                aria-current={level.id === chosen ? "true" : undefined}
+                className={cn(
+                  "flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold",
+                  level.id === chosen ? "border-gold bg-raised text-white" : "border-border-strong text-silver hover:text-white",
+                )}
+              >
+                {level.name}
+                {level.ages ? ` ${level.ages}` : ""}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-xs text-silver-dim">
+          {chosen && chosen !== "master"
+            ? "Showing only cards a person has reviewed for this age or younger. We do not store what you pick."
+            : "Choose a level to see cards reviewed for that age. We do not store what you pick."}
+        </p>
+      </nav>
+
       {filled.length === 0 ? (
         <div className="mt-8">
           <EmptyState
-            title="Nothing published here yet"
+            title={chosen ? "Nothing here for this level yet" : "Nothing published here yet"}
             body="Resources appear here once they have been written up, checked and reviewed."
             action={{ href: "/explore", label: "Other categories" }}
           />

@@ -5,6 +5,7 @@ const now = new Date("2026-11-14T12:00:00Z").getTime();
 
 function facts(overrides: Partial<NextBestFacts> = {}): NextBestFacts {
   return {
+    dueReviews: [],
     startedNotFinished: [],
     savedNotOpened: [],
     topCandidate: null,
@@ -31,6 +32,24 @@ describe("next best move", () => {
     expect(move.rule).toBe("finish_started");
     expect(move.contentId).toBe("a");
     expect(move.reason).toBe("You opened this and did not mark it done.");
+  });
+
+  it("puts a review that is due first, because the timing is the point", () => {
+    const move = nextBestMove(
+      facts({
+        dueReviews: [{ title: "Shadows and circles", cardSlug: "the-measure-of-a-shadow", ideas: 3 }],
+        startedNotFinished: [{ contentId: "a", slug: "card-a", title: "Half-read", openedAt: "2026-11-13T12:00:00Z" }],
+      }),
+    );
+
+    expect(move.rule).toBe("review_due");
+    expect(move.href).toBe("/c/the-measure-of-a-shadow#quiz");
+  });
+
+  it("links to a card by its address, which is what the page looks up", () => {
+    const at = "2026-11-13T12:00:00Z";
+    expect(nextBestMove(facts({ startedNotFinished: [{ contentId: "a", slug: "card-a", title: "T", openedAt: at }] })).href).toBe("/c/card-a");
+    expect(nextBestMove(facts({ savedNotOpened: [{ contentId: "b", slug: "card-b", title: "T", savedAt: at }] })).href).toBe("/c/card-b");
   });
 
   it("lets something started long ago go, rather than nagging", () => {

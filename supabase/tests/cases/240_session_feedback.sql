@@ -86,7 +86,10 @@ begin
   perform test.ok(
     (select rating from public.session_reviews where session_id = v_session) = 4
       and not exists (select 1 from information_schema.tables
-                      where table_schema = 'public' and table_name in ('skill_mastery', 'quiz_attempts')),
+                      where table_schema = 'public' and table_name = 'skill_mastery')
+      and not exists (select 1 from public.quiz_attempts)
+      and not exists (select 1 from public.learning_adaptations)
+      and not exists (select 1 from public.review_items),
     'the 4/5 rating is stored as satisfaction; no mastery record exists or was created');
 
   -- 1 & 3. Positive feedback raises the video preference without locking it,

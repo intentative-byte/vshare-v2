@@ -91,6 +91,18 @@ export default async function YouPage() {
 
       <ProgressDashboard />
 
+      <Card className="mt-6">
+        <CardTitle>Growth Board</CardTitle>
+        <CardBody className="mt-2">
+          What you have shown you know, subject by subject, and what is due for review. Private to you.
+        </CardBody>
+        <div className="mt-5">
+          <ButtonLink href="/you/growth" variant="secondary">
+            Open my Growth Board
+          </ButtonLink>
+        </div>
+      </Card>
+
       <ProfileEditor profile={profile} />
 
       <Card className="mt-6">
@@ -147,13 +159,13 @@ export default async function YouPage() {
       <Card className="mt-6" emphasis>
         <CardTitle>Three kinds of progress, kept apart</CardTitle>
         <CardBody className="mt-2">
-          Finishing something, proving you understood it, and actually using it are different
-          things, so VSHARES will never add them into one number.
+          Finishing something, proving you understood it, and telling us you used it are different
+          things, so they are counted separately. Only proven answers reach your Value Score.
         </CardBody>
         <Disclosure label="Why that matters">
           Someone who watches a hundred videos is not more capable than someone who finishes ten
-          things and applies them. Activity, understanding and applied work are measured
-          separately, and anything you tell us yourself is labelled as self-reported.
+          things and applies them. The Value Score uses quiz answers alone, always shows the four
+          parts it is made of, and never uses activity or anything you tell us yourself.
         </Disclosure>
       </Card>
     </>

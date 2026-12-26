@@ -1,7 +1,10 @@
 /**
- * The approved launch taxonomy.
+ * The approved taxonomy.
  *
- * Eight categories, each with its topics. This is the same data the
+ * The eight launch categories, then the eleven added for learners of every
+ * age, each with its topics. Technology and financial literacy were already
+ * here as "Technology and AI" and "Personal Finance". A slug is permanent:
+ * categories are only ever added, so every existing card keeps its place. This is the same data the
  * `categories` and `topics` tables are seeded with
  * (supabase/seed/taxonomy.sql); the system is database-driven and
  * expandable from Milestone 3, when administrators edit it and the UI reads
@@ -129,6 +132,150 @@ export const categories: Category[] = [
       { slug: "deliberate-practice", name: "Deliberate practice" },
       { slug: "reading-and-comprehension", name: "Reading and comprehension" },
       { slug: "study-planning", name: "Study planning" },
+    ],
+  },
+  {
+    slug: "mathematics",
+    name: "Mathematics",
+    description: "Numbers, shapes and reasoning, from counting to proof, with the why as well as the how.",
+    isHighImpact: false,
+    topics: [
+      { slug: "number-sense", name: "Number sense" },
+      { slug: "measurement-and-estimation", name: "Measurement and estimation" },
+      { slug: "algebra-and-patterns", name: "Algebra and patterns" },
+      { slug: "geometry-and-space", name: "Geometry and space" },
+      { slug: "probability-and-statistics", name: "Probability and statistics" },
+      { slug: "logic-and-proof", name: "Logic and proof" },
+    ],
+  },
+  {
+    slug: "english-and-languages",
+    name: "English and Languages",
+    description: "Reading, writing and speaking well, in English and in other languages.",
+    isHighImpact: false,
+    topics: [
+      { slug: "reading-skills", name: "Reading skills" },
+      { slug: "grammar-and-punctuation", name: "Grammar and punctuation" },
+      { slug: "vocabulary", name: "Vocabulary" },
+      { slug: "creative-writing", name: "Creative writing" },
+      { slug: "learning-a-language", name: "Learning a language" },
+    ],
+  },
+  {
+    slug: "science",
+    name: "Science",
+    description: "How the natural world works, and how anyone could check.",
+    isHighImpact: false,
+    topics: [
+      { slug: "physics", name: "Physics" },
+      { slug: "chemistry", name: "Chemistry" },
+      { slug: "biology", name: "Biology" },
+      { slug: "earth-and-environment", name: "Earth and environment" },
+      { slug: "astronomy-and-space", name: "Astronomy and space" },
+      { slug: "how-science-works", name: "How science works" },
+    ],
+  },
+  {
+    slug: "engineering",
+    name: "Engineering",
+    description: "How things are designed, built, tested and made to last.",
+    isHighImpact: false,
+    topics: [
+      { slug: "design-and-testing", name: "Design and testing" },
+      { slug: "structures-and-materials", name: "Structures and materials" },
+      { slug: "machines-and-mechanisms", name: "Machines and mechanisms" },
+      { slug: "electronics-and-circuits", name: "Electronics and circuits" },
+      { slug: "energy-systems", name: "Energy systems" },
+    ],
+  },
+  {
+    slug: "sport",
+    name: "Sport",
+    description: "The skills, rules, tactics and history of sport, for playing and for watching.",
+    isHighImpact: true,
+    topics: [
+      { slug: "training-and-technique", name: "Training and technique" },
+      { slug: "rules-and-tactics", name: "Rules and tactics" },
+      { slug: "teamwork-in-sport", name: "Teamwork in sport" },
+      { slug: "history-of-sport", name: "History of sport" },
+    ],
+  },
+  {
+    slug: "cooking",
+    name: "Cooking",
+    description: "Feeding yourself and other people well, safely and without waste.",
+    isHighImpact: true,
+    topics: [
+      { slug: "kitchen-basics", name: "Kitchen basics" },
+      { slug: "food-safety", name: "Food safety" },
+      { slug: "everyday-meals", name: "Everyday meals" },
+      { slug: "baking", name: "Baking" },
+      { slug: "food-science", name: "The science of cooking" },
+    ],
+  },
+  {
+    slug: "history",
+    name: "History",
+    description: "What happened, how we know, and what people still disagree about.",
+    isHighImpact: false,
+    topics: [
+      { slug: "ancient-worlds", name: "Ancient worlds" },
+      { slug: "people-and-ideas", name: "People and ideas" },
+      { slug: "social-history", name: "Everyday life in the past" },
+      { slug: "modern-history", name: "Modern history" },
+      { slug: "working-with-evidence", name: "Working with evidence" },
+    ],
+  },
+  {
+    slug: "culture-and-society",
+    name: "Culture and Society",
+    description: "How people live, believe, celebrate and organise themselves around the world.",
+    isHighImpact: false,
+    topics: [
+      { slug: "world-cultures", name: "World cultures" },
+      { slug: "philosophy-and-ethics", name: "Philosophy and ethics" },
+      { slug: "religions-and-beliefs", name: "Religions and beliefs" },
+      { slug: "citizenship", name: "Citizenship" },
+      { slug: "geography-and-places", name: "Geography and places" },
+    ],
+  },
+  {
+    slug: "arts",
+    name: "Arts",
+    description: "Making and understanding pictures, music, stories, film and performance.",
+    isHighImpact: false,
+    topics: [
+      { slug: "drawing-and-painting", name: "Drawing and painting" },
+      { slug: "music", name: "Music" },
+      { slug: "photography-and-film", name: "Photography and film" },
+      { slug: "design-and-craft", name: "Design and craft" },
+      { slug: "literature-and-theatre", name: "Literature and theatre" },
+    ],
+  },
+  {
+    slug: "trades-and-making",
+    name: "Trades and Making",
+    description: "Practical skills with tools, materials and buildings, and knowing when to call a professional.",
+    isHighImpact: true,
+    topics: [
+      { slug: "tools-and-safety", name: "Tools and safety" },
+      { slug: "woodwork", name: "Woodwork" },
+      { slug: "home-repair", name: "Home repair" },
+      { slug: "growing-and-gardening", name: "Growing and gardening" },
+      { slug: "sewing-and-mending", name: "Sewing and mending" },
+    ],
+  },
+  {
+    slug: "life-skills",
+    name: "Life Skills",
+    description: "The everyday things nobody quite teaches you.",
+    isHighImpact: false,
+    topics: [
+      { slug: "everyday-admin", name: "Everyday admin" },
+      { slug: "problem-solving", name: "Problem solving" },
+      { slug: "resilience", name: "Resilience" },
+      { slug: "relationships-and-boundaries", name: "Relationships and boundaries" },
+      { slug: "travel-and-getting-around", name: "Travel and getting around" },
     ],
   },
 ];

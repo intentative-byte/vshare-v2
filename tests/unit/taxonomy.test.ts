@@ -7,11 +7,24 @@ import {
   findTopic,
 } from "@/modules/content/taxonomy";
 
+const added = [
+  "Mathematics",
+  "English and Languages",
+  "Science",
+  "Engineering",
+  "Sport",
+  "Cooking",
+  "History",
+  "Culture and Society",
+  "Arts",
+  "Trades and Making",
+  "Life Skills",
+];
+
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 describe("launch taxonomy (the seed source for the database)", () => {
-  it("holds the eight approved categories", () => {
-    expect(categories).toHaveLength(8);
+  it("keeps the eight launch categories first and adds the eleven approved after them", () => {
     expect(categories.map((category) => category.name)).toEqual([
       "Technology and AI",
       "Career Development",
@@ -21,6 +34,7 @@ describe("launch taxonomy (the seed source for the database)", () => {
       "Communication",
       "Health and Wellbeing",
       "Learning How to Learn",
+      ...added,
     ]);
   });
 
@@ -43,10 +57,10 @@ describe("launch taxonomy (the seed source for the database)", () => {
     }
   });
 
-  it("marks finance and health as high impact, so they need a named reviewer", () => {
+  it("marks the subjects where a mistake can hurt somebody as high impact, so they need a named reviewer", () => {
     const highImpact = categories.filter((category) => category.isHighImpact).map((c) => c.slug);
 
-    expect(highImpact).toEqual(["personal-finance", "health-and-wellbeing"]);
+    expect(highImpact).toEqual(["personal-finance", "health-and-wellbeing", "sport", "cooking", "trades-and-making"]);
   });
 
   it("resolves categories and topics by slug", () => {

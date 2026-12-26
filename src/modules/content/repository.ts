@@ -13,6 +13,9 @@ import type {
   CardVersion,
   AuditEntry,
 } from "./types";
+import type { ValueLevel } from "./value-levels";
+
+export type Explanation = { level: ValueLevel; body: string; isAiAssisted: boolean };
 
 /**
  * Every catalogue statement. Reads use the public client where the data is
@@ -27,7 +30,8 @@ const cardSelect = `
     slug, name, category:categories ( slug )
   ),
   version:content_versions!content_items_current_version_fkey (
-    title, summary, takeaways, next_step, source_name, source_author
+    id, title, summary, takeaways, next_step, source_name, source_author,
+    age:content_value_levels ( value_level )
   )
 `;
 
@@ -44,12 +48,14 @@ type CardRow = {
   origin: string;
   topic: { slug: string; name: string; category: { slug: string } | null } | null;
   version: {
+    id: string;
     title: string;
     summary: string;
     takeaways: string[];
     next_step: string;
     source_name: string;
     source_author: string | null;
+    age: { value_level: ValueLevel } | null;
   } | null;
 };
 
@@ -79,6 +85,8 @@ function toCard(row: CardRow): Card | null {
     isHighImpact: row.is_high_impact,
     publishedAt: row.published_at,
     isOriginal: row.origin === "creator",
+    valueLevel: row.version.age?.value_level ?? null,
+    versionId: row.version.id,
   };
 }
 
@@ -237,6 +245,20 @@ export async function listPublishedCardsInTopics(topicIds: string[], limit = 60)
   }
 
   return (data as unknown as CardRow[]).map(toCard).filter((card): card is Card => card !== null);
+}
+
+/** The approved explanations of one revision, youngest first. */
+export async function listExplanations(versionId: string): Promise<Explanation[]> {
+  const { data } = await createPublicClient()
+    .from("level_explanations")
+    .select("value_level, body, is_ai_assisted")
+    .eq("content_version_id", versionId)
+    .order("value_level");
+  return (data ?? []).map((row) => ({
+    level: row.value_level as ValueLevel,
+    body: row.body as string,
+    isAiAssisted: row.is_ai_assisted as boolean,
+  }));
 }
 
 /** The moderation queue. Row-level security already limits this to staff. */

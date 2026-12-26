@@ -1,3 +1,5 @@
+import type { ValueLevel } from "./value-levels";
+
 export type Category = {
   id: string;
   slug: string;
@@ -43,6 +45,9 @@ export type Card = {
   publishedAt: string | null;
   /** Our own work, so the card holds the thing itself rather than a link to it. */
   isOriginal: boolean;
+  /** Who it suits by age, once a reviewer has assessed this revision. */
+  valueLevel: ValueLevel | null;
+  versionId: string;
 };
 
 /** A card in a queue or list, where the full text is not needed. */

@@ -7,13 +7,12 @@
  * down into named components, and every explanation is generated from the
  * components that actually applied.
  *
- * No model provider is wired in and none is needed. `ModelProvider` is an
- * interface with no implementation, so a hosted model can be added later
- * without any feature depending on one.
+ * A hosted model can draft explanations for staff to review, behind
+ * `ModelProvider` in ./server. It is switched off by default, no feature needs
+ * it, and nothing here calls it.
  *
- * Implemented: the ranker, session assembly and explanations.
- * Planned: Next Best Move across learning and applied work, a grounded
- * mentor, adaptive difficulty, retention signals.
+ * Implemented: the ranker, session assembly, explanations, the next best
+ * move, and adaptation of level and review pace from proven answers.
  */
 
 export {
@@ -44,4 +43,5 @@ export {
   type NextBestMove,
   type NextBestRule,
 } from "./next-best";
-export type { ModelProvider, ModelRequest, ModelResponse } from "./model-provider";
+export { explainChange, type RecordedChange } from "./adaptive";
+export type { ModelProvider, ModelRequest, Passage } from "./model-provider";

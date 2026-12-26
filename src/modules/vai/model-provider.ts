@@ -3,36 +3,43 @@
  *
  * VAI is our own intelligence layer. A hosted model is an optional,
  * replaceable detail behind this interface, so no feature depends on a
- * provider and none is needed for the first release.
+ * provider and the product works in full without one.
  *
  * Rules that outlive any provider choice:
- *   - A model never grades an assessment, awards progress or decides a rank.
- *   - A model never asserts a fact that is not in stored, published content.
- *   - Every call is metered, with per-user and global budgets.
- *
- * No adapter exists yet, by design (decision in docs/VSHARES_DECISIONS.md).
+ *   - A model never grades an answer, awards progress or decides a rank.
+ *   - A model never asserts a fact that is not in the passages it was given.
+ *   - Every call is metered against a budget before it is made.
+ *   - Nothing about a learner is ever sent.
  */
+export type Passage = { id: string; title: string; text: string };
 
 export type ModelRequest = {
-  /** Which product feature is asking, for metering and budgets. */
-  feature: string;
-  /** Instructions for the model. */
+  /** Which product feature is asking, for metering. */
+  feature: "explain_card";
+  promptVersion: string;
   system: string;
-  /** The user-visible question or text. */
   prompt: string;
-  /** Passages retrieved from our own published content, for grounding. */
-  grounding: Array<{ contentId: string; title: string; text: string }>;
-  maxOutputTokens: number;
+  /** The only facts the reply may use. */
+  grounding: Passage[];
+  maxWords: number;
 };
 
-export type ModelResponse = {
+export type ModelReply = {
   text: string;
-  /** Content items the answer relied on, for display as sources. */
-  citedContentIds: string[];
-  usage: { inputTokens: number; outputTokens: number };
+  /** Exact words from the passages that support the text. */
+  evidence: Array<{ passageId: string; quote: string }>;
 };
+
+export type ModelOutcome =
+  | { ok: true; reply: ModelReply; raw: string; usage: Usage }
+  | { ok: false; reason: string; raw?: string; usage?: Usage };
+
+export type Usage = { inputTokens: number; outputTokens: number; costUsd: number };
 
 export type ModelProvider = {
   readonly name: string;
-  complete(request: ModelRequest): Promise<ModelResponse>;
+  readonly model: string;
+  /** The most one call could cost, before making it. */
+  worstCaseUsd(request: ModelRequest): number;
+  complete(request: ModelRequest): Promise<ModelOutcome>;
 };

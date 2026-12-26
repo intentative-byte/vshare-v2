@@ -211,7 +211,7 @@ export async function explainRecommendation(
  * the person has started and saved.
  */
 export async function buildNextBestMove(
-  facts: Pick<NextBestFacts, "startedNotFinished" | "savedNotOpened">,
+  facts: Pick<NextBestFacts, "startedNotFinished" | "savedNotOpened" | "dueReviews">,
   options: { personalisationEnabled: boolean; preferredMinutes: number },
 ): Promise<NextBestMove> {
   const config = await loadActiveConfig();

@@ -53,6 +53,12 @@ const schema = z.object({
   /** A check for people when a guest account or sign-in link is asked for. Off until a provider is chosen. */
   BOT_PROTECTION: z.enum(["off", "turnstile", "hcaptcha"]).default("off"),
   BOT_PROTECTION_SITE_KEY: z.string().min(10).max(200).optional(),
+  /** A hosted AI model that drafts explanations for staff to review. Off: the product does not need one. */
+  AI_PROVIDER: z.enum(["off", "mock", "anthropic"]).default("off"),
+  AI_MODEL: z.enum(["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"]).default("claude-opus-5-6"),
+  /** The most all servers together may spend in a UTC day. Zero allows nothing. */
+  AI_DAILY_BUDGET_USD: z.coerce.number().min(0).max(100).default(0),
+  ANTHROPIC_API_KEY: z.string().min(20).optional(),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -91,6 +97,14 @@ export function parseEnv(source: EnvSource): Env {
 
   if (result.data.BOT_PROTECTION !== "off" && !result.data.BOT_PROTECTION_SITE_KEY) {
     throw new Error("BOT_PROTECTION is on but BOT_PROTECTION_SITE_KEY is missing.");
+  }
+
+  const { AI_PROVIDER, AI_DAILY_BUDGET_USD, ANTHROPIC_API_KEY, NODE_ENV } = result.data;
+  if (AI_PROVIDER === "mock" && NODE_ENV === "production") {
+    throw new Error("AI_PROVIDER=mock is for tests. Use off in production.");
+  }
+  if (AI_PROVIDER === "anthropic" && (!ANTHROPIC_API_KEY || AI_DAILY_BUDGET_USD === 0)) {
+    throw new Error("AI_PROVIDER is anthropic but ANTHROPIC_API_KEY or a daily budget in AI_DAILY_BUDGET_USD is missing.");
   }
 
   return result.data;
