@@ -42,7 +42,7 @@ secret = ""
 enabled = true
 port = 54323
 
-[inbucket]
+[local_smtp]
 # Local mail catcher, so magic links can be tested without sending email.
 enabled = true
 port = 54324

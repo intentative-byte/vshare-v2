@@ -41,6 +41,8 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "off",
+    // Runs the same suites through the staging password, when the app has it on.
+    ...(process.env.E2E_ACCESS_PASSWORD ? { httpCredentials: { username: "staging", password: process.env.E2E_ACCESS_PASSWORD } } : {}),
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
   projects: [

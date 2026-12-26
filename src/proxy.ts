@@ -1,15 +1,18 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { accessRefused } from "@/platform/access-gate";
 import { botCheck, botCheckOrigins } from "@/platform/auth/bot-protection";
 import { refreshSessionCookies } from "@/platform/auth/session";
+import { getEnv } from "@/platform/env";
 
 /**
- * Runs before every page request. Two jobs:
+ * Runs before every page request. Three jobs:
  *
- *  1. Set a Content-Security-Policy carrying a per-request nonce, so no
+ *  1. On a staging copy, ask for the shared password before anything else.
+ *  2. Set a Content-Security-Policy carrying a per-request nonce, so no
  *     inline script runs without one.
- *  2. Keep the session cookie fresh.
+ *  3. Keep the session cookie fresh.
  *
- * It is NOT a security boundary. Every action authenticates and authorises
+ * Beyond that password it is NOT a security boundary. Every action authenticates and authorises
  * again on the server, and the database enforces the same rules a third
  * time. Nothing here decides who may do what
  * (docs/VSHARES_SECURITY.md T1).
@@ -38,6 +41,15 @@ function contentSecurityPolicy(nonce: string, isDevelopment: boolean): string {
 }
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  // The host's health check has no password, and learns only "ok".
+  if (pathname !== "/api/health") {
+    const refused = accessRefused(request.headers.get("authorization"));
+    if (refused) return refused;
+  }
+  // Our own media sets its own headers and needs no session refresh.
+  if (pathname.startsWith("/media/")) return NextResponse.next();
+
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const policy = contentSecurityPolicy(nonce, process.env.NODE_ENV !== "production");
 
@@ -48,6 +60,7 @@ export async function proxy(request: NextRequest) {
   const build = () => {
     const next = NextResponse.next({ request: { headers: requestHeaders } });
     next.headers.set("content-security-policy", policy);
+    if (getEnv().ACCESS_GATE === "password") next.headers.set("x-robots-tag", "noindex, nofollow");
     return next;
   };
 
@@ -55,7 +68,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Our own media, the producer interface and the scheduled job are not pages:
-  // they set their own headers, and a proxied upload would be cut at 10 MB.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|media/|api/intake/|api/internal/).*)"],
+  // The producer interface and the scheduled job are not pages: each checks its
+  // own credential, and a proxied upload would be cut at 10 MB.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/intake/|api/internal/).*)"],
 };

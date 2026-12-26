@@ -6,7 +6,7 @@
 // 127.0.0.1, and every key is generated here, for this run only.
 //
 // Usage:
-//   node scripts/local-stack.mjs up [--upgrade-from=<n>]   start, migrate, seed the taxonomy
+//   node scripts/local-stack.mjs up [--upgrade-from=<n>]   start, migrate, seed the taxonomy (0: an empty project)
 //   node scripts/local-stack.mjs env                       print the variables to export
 //   node scripts/local-stack.mjs gateway                   (internal) the single-origin proxy
 //   node scripts/local-stack.mjs down                      stop and delete everything
@@ -152,7 +152,7 @@ async function up() {
     psql(state, ["-1", "-f", join("supabase/migrations", file)]);
     console.log(`  applied ${file}`);
   }
-  psql(state, ["-f", "supabase/seed/010_taxonomy.sql"]);
+  if (stopAfter > 0) psql(state, ["-f", "supabase/seed/010_taxonomy.sql"]);
   psql(state, ["-c", "notify pgrst, 'reload schema'"]);
   console.log(`Local stack ready at ${origin}`);
 }

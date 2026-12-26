@@ -50,6 +50,9 @@ const schema = z.object({
   INTAKE_WORKER_SECRET: z.string().min(32).optional(),
   /** Proxies of ours in front of the app, so a visitor cannot choose their own address. */
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(1).max(5).default(1),
+  /** A password in front of the whole site, for staging. A site with a public address has to say which it is. */
+  ACCESS_GATE: z.enum(["off", "password"]).optional(),
+  ACCESS_GATE_PASSWORD: z.string().min(20).max(200).optional(),
   /** A check for people when a guest account or sign-in link is asked for. Off until a provider is chosen. */
   BOT_PROTECTION: z.enum(["off", "turnstile", "hcaptcha"]).default("off"),
   BOT_PROTECTION_SITE_KEY: z.string().min(10).max(200).optional(),
@@ -97,6 +100,15 @@ export function parseEnv(source: EnvSource): Env {
 
   if (result.data.BOT_PROTECTION !== "off" && !result.data.BOT_PROTECTION_SITE_KEY) {
     throw new Error("BOT_PROTECTION is on but BOT_PROTECTION_SITE_KEY is missing.");
+  }
+
+  const { ACCESS_GATE, ACCESS_GATE_PASSWORD, NEXT_PUBLIC_SITE_URL } = result.data;
+  if (ACCESS_GATE === "password" && !ACCESS_GATE_PASSWORD) {
+    throw new Error("ACCESS_GATE is password but ACCESS_GATE_PASSWORD is missing.");
+  }
+  // Forgetting the gate must stop the site, not open it.
+  if (ACCESS_GATE === undefined && !["localhost", "127.0.0.1"].includes(new URL(NEXT_PUBLIC_SITE_URL).hostname)) {
+    throw new Error("Set ACCESS_GATE to password (staging) or off (open to everyone) for a site with a public address.");
   }
 
   const { AI_PROVIDER, AI_DAILY_BUDGET_USD, ANTHROPIC_API_KEY, NODE_ENV } = result.data;
