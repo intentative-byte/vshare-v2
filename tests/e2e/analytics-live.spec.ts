@@ -84,6 +84,8 @@ test.describe("admin measurement dashboard", () => {
 
   test("the first-win time is recorded once, and a reload does not report a faster one", async ({ page }) => {
     await finishOne(page);
+    // The timing is sent in the background, so let it leave before navigating.
+    await page.waitForLoadState("networkidle");
     await page.goto("/start/budgeting");
     await page.getByRole("button", { name: "Got it" }).click();
     await expect(page.getByText("Your first win")).toBeVisible();

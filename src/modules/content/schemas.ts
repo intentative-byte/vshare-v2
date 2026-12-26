@@ -220,6 +220,8 @@ export const cardVersionInput = z
     summary: z.string().trim().min(40).max(600),
     takeaways: takeawaysSchema,
     nextStep: z.string().trim().min(10).max(300),
+    /** Only when the source page itself is being replaced. */
+    sourceUrl: sourceUrlSchema.optional(),
     sourceName: z.string().trim().min(2).max(120),
     sourceAuthor: z.string().trim().max(120).optional(),
   })

@@ -842,11 +842,13 @@ export async function callAddVersion(input: {
   summary: string;
   takeaways: string[];
   nextStep: string;
+  sourceUrl?: string;
   sourceName: string;
   sourceAuthor?: string;
 }): Promise<string | null> {
   const supabase = await createRequestClient();
-  const { error } = await supabase.rpc("add_card_version", {
+  const { error } = await supabase.rpc(input.sourceUrl ? "revise_card_source" : "add_card_version", {
+    ...(input.sourceUrl ? { p_source_url: input.sourceUrl } : {}),
     p_content_id: input.contentId,
     p_title: input.title,
     p_summary: input.summary,

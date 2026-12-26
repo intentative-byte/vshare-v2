@@ -226,6 +226,7 @@ function VersionForm({ card, onDone }: { card: CardDetail; onDone: () => void })
     nextStep: current?.nextStep ?? "",
     sourceName: current?.sourceName ?? "",
     sourceAuthor: current?.sourceAuthor ?? "",
+    sourceUrl: card.sourceUrl,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -244,6 +245,7 @@ function VersionForm({ card, onDone }: { card: CardDetail; onDone: () => void })
         takeaways,
         nextStep: form.nextStep,
         sourceName: form.sourceName,
+        ...(form.sourceUrl.trim() !== card.sourceUrl ? { sourceUrl: form.sourceUrl.trim() } : {}),
         ...(form.sourceAuthor.trim() ? { sourceAuthor: form.sourceAuthor.trim() } : {}),
       });
       if (!result.ok) {
@@ -297,6 +299,16 @@ function VersionForm({ card, onDone }: { card: CardDetail; onDone: () => void })
         onChange={(e) => setForm((f) => ({ ...f, sourceName: e.target.value }))}
         error={errors.sourceName}
       />
+      {card.status === "draft" || card.status === "pending" ? (
+        <TextField
+          id={`v-url-${card.id}`}
+          label="Source link"
+          hint="Changing it means the link has to be checked again."
+          value={form.sourceUrl}
+          onChange={(e) => setForm((f) => ({ ...f, sourceUrl: e.target.value }))}
+          error={errors.sourceUrl}
+        />
+      ) : null}
       {errors._ ? <p className="text-sm font-semibold text-danger">{errors._}</p> : null}
       <div className="flex gap-2">
         <Button disabled={isPending} onClick={submit}>

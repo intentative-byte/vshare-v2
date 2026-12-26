@@ -135,4 +135,20 @@ test.describe("authenticated editorial workbench", () => {
     // With no session the staff gate denies access (404), never a silent success.
     expect(res?.status()).toBe(404);
   });
+
+  test("a dead source link is replaced on a draft, as a new version nobody has checked", async ({ page }) => {
+    const read = async () =>
+      (await asService<Array<{ id: string; source_url: string; status: string; link_checked_at: string | null }>>(
+        env!, "/rest/v1/content_items?slug=eq.asking-for-your-own-data&select=id,source_url,status,link_checked_at"))[0]!;
+    const before = await read();
+    await signInAs(page, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
+    await page.goto(`/admin/cards/${before.id}`);
+    await page.getByRole("button", { name: "New version" }).click();
+    await page.getByLabel("Publisher").fill("GOV.UK");
+    await page.getByLabel("Source link").fill("https://www.gov.uk/data-protection/find-out-what-data-an-organisation-has-about-you");
+    await page.getByRole("button", { name: "Save new version" }).click();
+    await expect(page.getByRole("button", { name: "New version" })).toBeVisible();
+    await expect.poll(async () => (await read()).source_url).toContain("www.gov.uk/data-protection/");
+    expect(await read()).toMatchObject({ status: "draft", link_checked_at: null });
+  });
 });

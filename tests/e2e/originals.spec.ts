@@ -312,7 +312,7 @@ test.describe("originals, from upload to release", () => {
     expect((await request.get(`/media/${media[SPROUT]}/file`)).status()).toBe(404);
   });
 
-  test("a faulty episode is taken down, and its history stays", async ({ browser, request, page }) => {
+  test("a faulty video is taken down, and its history stays", async ({ browser, request, page }) => {
     const admin = await founder(browser);
     await admin.goto("/admin/originals");
     const row = admin.getByRole("listitem").filter({ hasText: SHADOW }).first();
