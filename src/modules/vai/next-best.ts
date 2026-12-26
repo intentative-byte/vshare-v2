@@ -20,9 +20,9 @@ export type NextBestRule =
 
 export type NextBestFacts = {
   /** Opened but never completed, most recent first. */
-  startedNotFinished: Array<{ contentId: string; title: string; openedAt: string }>;
+  startedNotFinished: Array<{ contentId: string; slug: string; title: string; openedAt: string }>;
   /** Saved but never opened, most recent first. */
-  savedNotOpened: Array<{ contentId: string; title: string; savedAt: string }>;
+  savedNotOpened: Array<{ contentId: string; slug: string; title: string; savedAt: string }>;
   /** The best-ranked card available right now, if any. */
   topCandidate: { contentId: string; title: string; topicName: string } | null;
   declaredTopicCount: number;
@@ -56,7 +56,7 @@ export function nextBestMove(facts: NextBestFacts): NextBestMove {
       action: `Finish “${started.title}”`,
       reason: "You opened this and did not mark it done.",
       contentId: started.contentId,
-      href: `/c/${started.contentId}`,
+      href: `/c/${started.slug}`,
     };
   }
 
@@ -69,7 +69,7 @@ export function nextBestMove(facts: NextBestFacts): NextBestMove {
       action: `Read “${saved.title}”`,
       reason: "You saved this for later and have not opened it yet.",
       contentId: saved.contentId,
-      href: `/c/${saved.contentId}`,
+      href: `/c/${saved.slug}`,
     };
   }
 

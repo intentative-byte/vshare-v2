@@ -20,9 +20,9 @@ describe("next best move", () => {
     const move = nextBestMove(
       facts({
         startedNotFinished: [
-          { contentId: "a", title: "A half-read card", openedAt: "2026-11-13T12:00:00Z" },
+          { contentId: "a", slug: "card-a", title: "A half-read card", openedAt: "2026-11-13T12:00:00Z" },
         ],
-        savedNotOpened: [{ contentId: "b", title: "A saved card", savedAt: "2026-11-13T12:00:00Z" }],
+        savedNotOpened: [{ contentId: "b", slug: "card-b", title: "A saved card", savedAt: "2026-11-13T12:00:00Z" }],
         topCandidate: { contentId: "c", title: "Something new", topicName: "Focus" },
         declaredTopicCount: 3,
       }),
@@ -37,7 +37,7 @@ describe("next best move", () => {
     const move = nextBestMove(
       facts({
         startedNotFinished: [
-          { contentId: "a", title: "An old one", openedAt: "2026-09-01T12:00:00Z" },
+          { contentId: "a", slug: "card-a", title: "An old one", openedAt: "2026-09-01T12:00:00Z" },
         ],
         topCandidate: { contentId: "c", title: "Something new", topicName: "Focus" },
         declaredTopicCount: 2,
@@ -51,7 +51,7 @@ describe("next best move", () => {
   it("offers a saved card when nothing is half-finished", () => {
     const move = nextBestMove(
       facts({
-        savedNotOpened: [{ contentId: "b", title: "A saved card", savedAt: "2026-11-13T12:00:00Z" }],
+        savedNotOpened: [{ contentId: "b", slug: "card-b", title: "A saved card", savedAt: "2026-11-13T12:00:00Z" }],
         topCandidate: { contentId: "c", title: "Something new", topicName: "Focus" },
         declaredTopicCount: 2,
       }),
@@ -104,7 +104,7 @@ describe("next best move", () => {
       facts(),
       facts({ declaredTopicCount: 1 }),
       facts({ declaredTopicCount: 1, topCandidate: { contentId: "c", title: "T", topicName: "F" } }),
-      facts({ savedNotOpened: [{ contentId: "b", title: "S", savedAt: "2026-11-13T12:00:00Z" }] }),
+      facts({ savedNotOpened: [{ contentId: "b", slug: "card-b", title: "S", savedAt: "2026-11-13T12:00:00Z" }] }),
     ];
 
     for (const input of cases) {

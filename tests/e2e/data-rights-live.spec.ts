@@ -53,8 +53,18 @@ test.describe("submissions and data rights (writes)", () => {
     expect(download.suggestedFilename()).toMatch(/^vshares-export-\d{4}-\d{2}-\d{2}\.json$/);
   });
 
+  test("a signed-out visitor is told that reporting needs an account", async ({ page }) => {
+    await page.goto("/c/building-a-first-monthly-budget");
+    await page.getByRole("button", { name: "Report a problem" }).click();
+    await page.getByRole("button", { name: "Send the report" }).click();
+    await expect(page.getByText("Reporting needs an account")).toBeVisible();
+  });
+
   test("reporting the same card twice is refused", async ({ page }) => {
-    await page.goto("/explore");
+    const local = localEnv();
+    test.skip(!local, "needs a stack where a labelled test account can sign in");
+    await signInAs(page, local!, TEST_IDENTITIES.ordinary);
+    await page.goto("/explore/personal-finance");
 
     const card = page.locator('a[href^="/c/"]').first();
 
@@ -67,6 +77,11 @@ test.describe("submissions and data rights (writes)", () => {
     await page.getByRole("button", { name: "Report a problem" }).click();
     await page.getByRole("button", { name: "Send the report" }).click();
     await expect(page.getByText(/Thank you|already reported/)).toBeVisible();
+
+    await page.reload();
+    await page.getByRole("button", { name: "Report a problem" }).click();
+    await page.getByRole("button", { name: "Send the report" }).click();
+    await expect(page.getByText("already reported")).toBeVisible();
   });
 });
 
@@ -91,7 +106,7 @@ test.describe("submissions and data rights (read-only)", () => {
 
   test("a card can be shared by its public address", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/explore");
+    await page.goto("/explore/personal-finance");
 
     // Reaching a published card, then sharing it (clipboard only, no write).
     const card = page.locator('a[href^="/c/"]').first();

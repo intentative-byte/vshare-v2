@@ -29,6 +29,7 @@ export function CardActions({ contentId, slug, title }: { contentId: string; slu
   const [note, setNote] = useState("");
   const [reportState, setReportState] = useState<"idle" | "sent" | "duplicate" | "failed">("idle");
   const [busy, setBusy] = useState(false);
+  const [needsAccount, setNeedsAccount] = useState(false);
 
   async function share() {
     const url = `${window.location.origin}/c/${slug}`;
@@ -65,6 +66,7 @@ export function CardActions({ contentId, slug, title }: { contentId: string; slu
       setReportState("sent");
       setReporting(false);
     } else {
+      setNeedsAccount(["UNAUTHENTICATED", "FORBIDDEN"].includes(result.error.code));
       setReportState(result.error.code === "CONFLICT" ? "duplicate" : "failed");
     }
 
@@ -148,7 +150,9 @@ export function CardActions({ contentId, slug, title }: { contentId: string; slu
           <div role="alert">
             {reportState === "failed" ? (
               <p className="text-sm font-semibold text-danger">
-                That did not send. You may need an account to report something.
+                {needsAccount
+                  ? "Reporting needs an account, so a moderator can tell reports apart. Sign in, then send this again."
+                  : "That did not send. Please try again."}
               </p>
             ) : null}
           </div>

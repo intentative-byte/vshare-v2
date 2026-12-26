@@ -6,7 +6,7 @@ import { EmptyState, ErrorState } from "@/components/ui/states";
 import { HighImpactNotice } from "@/components/catalogue/high-impact-notice";
 import { CardListItem } from "@/components/catalogue/card-list-item";
 import { isDatabaseConfigured } from "@/platform/env";
-import { findCategoryWithTopics, listPublishedCardsByTopic } from "@/modules/content/server";
+import { findCategoryWithTopics, listPublishedCardsInTopics } from "@/modules/content/server";
 
 type Params = { category: string };
 
@@ -37,8 +37,10 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
   }
 
   const { category, topics } = found;
-  const firstTopic = topics[0];
-  const cards = firstTopic ? await listPublishedCardsByTopic(firstTopic.slug, 6) : [];
+  const cards = await listPublishedCardsInTopics(topics.map((topic) => topic.id));
+  const filled = topics
+    .map((topic) => ({ topic, cards: cards.filter((card) => card.topic.slug === topic.slug) }))
+    .filter((group) => group.cards.length > 0);
 
   return (
     <>
@@ -58,24 +60,29 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
         ))}
       </ul>
 
-      <h2 className="mt-8 text-lg text-white">
-        {firstTopic ? `In ${firstTopic.name}` : "Resources"}
-      </h2>
-
-      {cards.length === 0 ? (
-        <EmptyState
-          title="Nothing published here yet"
-          body="Resources appear here once they have been written up, checked and reviewed."
-          action={{ href: "/explore", label: "Other categories" }}
-        />
+      {filled.length === 0 ? (
+        <div className="mt-8">
+          <EmptyState
+            title="Nothing published here yet"
+            body="Resources appear here once they have been written up, checked and reviewed."
+            action={{ href: "/explore", label: "Other categories" }}
+          />
+        </div>
       ) : (
-        <ul className="mt-3 grid gap-3">
-          {cards.map((card) => (
-            <li key={card.id}>
-              <CardListItem card={card} />
-            </li>
-          ))}
-        </ul>
+        filled.map((group) => (
+          <section key={group.topic.id} aria-labelledby={`topic-${group.topic.slug}`}>
+            <h2 id={`topic-${group.topic.slug}`} className="mt-8 text-lg text-white">
+              {group.topic.name}
+            </h2>
+            <ul className="mt-3 grid gap-3">
+              {group.cards.map((card) => (
+                <li key={card.id}>
+                  <CardListItem card={card} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
       )}
 
       <div className="mt-6">

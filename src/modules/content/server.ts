@@ -16,7 +16,7 @@ export {
   findPublishedCard,
   findPublishedCardById,
   findTopicBySlug,
-  listPublishedCardsByTopic,
+  listPublishedCardsInTopics,
   listCategoriesForAdmin,
   listTopicsForAdmin,
   getCardForAdmin,

@@ -132,26 +132,29 @@ export const getNextBestFacts = defineAction({
       return failWithDefault("UNAVAILABLE");
     }
 
-    const titleOf = (row: (typeof data)[number]) => {
-      const content = row.content as unknown as { version: { title: string } | null } | null;
-      return content?.version?.title ?? "";
+    const cardOf = (row: (typeof data)[number]) => {
+      const content = row.content as unknown as { slug: string; version: { title: string } | null } | null;
+      return { slug: content?.slug ?? "", title: content?.version?.title ?? "" };
     };
 
+    // A card that has since been withdrawn is not something to send anyone to.
+    const isReadable = (row: (typeof data)[number]) => cardOf(row).slug !== "";
+
     const startedNotFinished = data
-      .filter((row) => row.opened_at !== null)
+      .filter((row) => row.opened_at !== null && isReadable(row))
       .sort((a, b) => String(b.opened_at).localeCompare(String(a.opened_at)))
       .map((row) => ({
         contentId: row.content_id as string,
-        title: titleOf(row),
+        ...cardOf(row),
         openedAt: row.opened_at as string,
       }));
 
     const savedNotOpened = data
-      .filter((row) => row.saved_at !== null && row.opened_at === null)
+      .filter((row) => row.saved_at !== null && row.opened_at === null && isReadable(row))
       .sort((a, b) => String(b.saved_at).localeCompare(String(a.saved_at)))
       .map((row) => ({
         contentId: row.content_id as string,
-        title: titleOf(row),
+        ...cardOf(row),
         savedAt: row.saved_at as string,
       }));
 

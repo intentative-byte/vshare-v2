@@ -215,13 +215,20 @@ export async function findPublishedCardById(contentId: string): Promise<Card | n
   return toCard(data as unknown as CardRow);
 }
 
-export async function listPublishedCardsByTopic(topicSlug: string, limit = 24): Promise<Card[]> {
+export async function listPublishedCardsInTopics(topicIds: string[], limit = 60): Promise<Card[]> {
+  if (topicIds.length === 0) {
+    return [];
+  }
+
   const supabase = createPublicClient();
 
+  // Filtered by the database, before the limit. Filtering afterwards would
+  // show a topic as empty whenever newer cards belonged to other topics.
   const { data, error } = await supabase
     .from("content_items")
     .select(cardSelect)
     .eq("status", "published")
+    .in("primary_topic_id", topicIds)
     .order("published_at", { ascending: false })
     .limit(limit);
 
@@ -229,9 +236,7 @@ export async function listPublishedCardsByTopic(topicSlug: string, limit = 24): 
     return [];
   }
 
-  return (data as unknown as CardRow[])
-    .map(toCard)
-    .filter((card): card is Card => card !== null && card.topic.slug === topicSlug);
+  return (data as unknown as CardRow[]).map(toCard).filter((card): card is Card => card !== null);
 }
 
 /** The moderation queue. Row-level security already limits this to staff. */

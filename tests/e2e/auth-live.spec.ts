@@ -48,6 +48,23 @@ test.describe("sign-in: requesting a magic link (writes)", () => {
     // account (docs/VSHARES_SECURITY.md T6).
     expect(answers[0]).toBe(answers[1]);
   });
+
+  test("signing out ends the session", async ({ page }) => {
+    // A guest has a session too, made by the first thing worth keeping.
+    await page.goto("/start/budgeting");
+    await page.getByRole("button", { name: "Got it" }).click();
+    await expect(page.getByText("Your first win")).toBeVisible();
+    await page.goto("/you");
+
+    const signOut = page.getByRole("button", { name: "Sign out", exact: true });
+
+    await signOut.click();
+    await expect(page).toHaveURL(/\/$/);
+
+    // The library belongs to whoever is signed in, and now nobody is.
+    await page.goto("/you");
+    await expect(page.getByRole("button", { name: "Sign out", exact: true })).toHaveCount(0);
+  });
 });
 
 test.describe("sign-in: read-only checks", () => {
@@ -60,19 +77,5 @@ test.describe("sign-in: read-only checks", () => {
     // A guest account is created by the first action, not by browsing.
     const body = (await page.textContent("body")) ?? "";
     expect(body).toMatch(/Sign in|guest/i);
-  });
-
-  test("signing out ends the session", async ({ page }) => {
-    await page.goto("/you");
-
-    const signOut = page.getByRole("button", { name: "Sign out", exact: true });
-
-    if ((await signOut.count()) === 0) {
-      test.skip(true, "No session to sign out of in this run.");
-      return;
-    }
-
-    await signOut.click();
-    await expect(page).toHaveURL(/\/$/);
   });
 });
