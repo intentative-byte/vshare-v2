@@ -41,3 +41,6 @@ supabase/.branches/
 coverage/
 playwright-report/
 test-results/
+
+# disposable local service stack (scripts/local-stack.mjs)
+.local-stack/

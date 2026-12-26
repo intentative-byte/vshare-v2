@@ -10,7 +10,10 @@
 -- What it cannot reproduce is the auth service itself (magic-link issuing,
 -- session cookies, OAuth); those need the full stack and are tested there.
 
-create extension if not exists pgcrypto;
+-- A Supabase project keeps extensions out of "public". Installing pgcrypto
+-- there would hide any function that wrongly depends on it.
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 -- Roles PostgREST connects as.
 do $$
@@ -26,6 +29,13 @@ begin
   end if;
 end;
 $$;
+
+-- A Supabase project grants every new table and function in "public" to the
+-- API roles by default. Without the same defaults here, a function that forgot
+-- to revoke would look private in the tests and be public when hosted.
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 
 create schema if not exists auth;
 
