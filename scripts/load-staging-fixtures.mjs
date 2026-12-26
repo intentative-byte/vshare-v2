@@ -3,6 +3,7 @@
 //   DATABASE_URL=... node scripts/load-staging-fixtures.mjs --confirm
 //   node scripts/load-staging-fixtures.mjs --print      the SQL, to run another way
 //
+// It also creates the private 50 MB file store, as setup-media-bucket.mjs would.
 // It refuses a database that holds any card at all, so it cannot reach a real
 // catalogue. Everything arrives as a draft: a person still has to review and
 // publish it. The author on record is an account that nobody can sign in to and
@@ -29,6 +30,9 @@ select set_config('request.jwt.claims', '{"sub":"${AUTHOR}","role":"authenticate
 ${steps.map(({ card: c, quiz }) => `select public.save_quiz_draft(public.create_card(${text(c.slug)}, (select id from public.topics where slug = ${text(c.topic)}),
   ${text(c.sourceUrl)}, ${text(c.sourceName)}, ${text(c.title)}, ${text(c.summary)}, array[${c.takeaways.map(text).join(", ")}], ${text(c.nextStep)},
   'article', ${text(c.level)}, ${c.minutes}, 50, true, null), ${text(JSON.stringify(quiz))}::jsonb);`).join("\n")}
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('vshares-originals', 'vshares-originals', false, 52428800, array['video/mp4', 'image/png', 'image/jpeg', 'image/webp', 'text/vtt'])
+  on conflict (id) do nothing;
 delete from public.user_roles where user_id = '${AUTHOR}';
 commit;
 `;

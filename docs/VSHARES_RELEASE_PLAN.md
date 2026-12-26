@@ -8,38 +8,71 @@
 Replaces sections 2, 4, 4a and 7 below. **Nothing here has been done.** Each stage needs
 its own approval.
 
-### Stage A: staging
+### Stage A: private staging, fixtures only
 
-Uses the existing hosted project, which has ten drafts and no real users.
+A **new, separate** Supabase project and one web service. The existing project and its
+ten drafts are not used, connected or changed: no password or key for them is entered
+anywhere in this stage. Upgrading them is a different approval,
+`VSHARES_HOSTED_MIGRATION_PLAN.md`.
 
-| Step | Do | Undo |
-|---|---|---|
-| 1 | Back up, then apply migrations 12 to 19: `VSHARES_HOSTED_MIGRATION_PLAN.md` | Restore the backup into a new project |
-| 2 | Create one Render web service, Frankfurt, 1 CPU and 2 GB, from an exact commit. Automatic deploys **off** | Delete the service |
-| 3 | Enter the settings below in Render, never in chat or the repository | Remove them |
-| 4 | Add the staging address to the sign-in redirect list in Supabase | Remove it |
-| 5 | Check `/api/health`, then `/api/ready`, then the smoke test | Suspend the service |
-| 6 | Add the once-a-minute job that calls `/api/internal/originals` | Delete the job |
+**What it holds.** Two cards and two quizzes in Engineering, each titled "Test fixture",
+quoted from NASA teaching pages (`fixtures/staging/engineering-path.json`), plus whatever
+the owner does there. No originals, no real users, no catalogue.
 
-Render settings: Node 22; build `npm ci && npm run build`; start `npm run start`;
-health check `/api/health`; one instance.
+| Step | Who | Do | Undo |
+|---|---|---|---|
+| 1 | Owner | Create a free Supabase project named `vshares-staging`, Central EU (Frankfurt). The free plan allows two active projects | Delete the project |
+| 2 | Owner | Save a Supabase access token limited to that project, through Claude's secure form | Revoke it |
+| 3 | Claude | Create the tables and subjects, the private 50 MB store, and the fixtures | Delete the project |
+| 4 | Owner | Create a Render web service, Frankfurt, 0.5 CPU and 512 MB, from the approved commit. Automatic deploys **off** | Delete the service |
+| 5 | Owner | Enter the settings below in Render, never in chat or the repository | Remove them |
+| 6 | Claude | Allow the staging address for sign-in; turn guest sign-in on | Remove it |
+| 7 | Owner, then Claude | Sign in once; that account is then made the administrator | Remove the role |
+| 8 | Claude | Run `scripts/check-staging.mjs --upload`: strangers refused, 50 MB accepted. Intake is on only while it runs, for a test producer whose key lasts an hour. Claude never needs the staging password. The test file stays in the private store, 5% of its free space. | Delete the service |
+| 9 | Owner | Read both fixtures, approve and publish them, then take the path | Archive them |
+
+Step 3, for a project whose database port cannot be reached, is
+`apply-to-project.mjs --subjects --print` then `load-staging-fixtures.mjs --print`. Each is
+one transaction and refuses a project that is not empty. **Never use `--seed` here**: it
+loads the ten real drafts.
+
+**Addresses.** Expected `https://vshares-staging.onrender.com`. Render may add letters if
+the name is taken, so use the one it shows.
+
+| Page | Path |
+|---|---|
+| Home, and the learning feed | `/`, `/learn` |
+| Engineering | `/explore/engineering` |
+| First and second step | `/c/fixture-turning-force`, `/c/fixture-balance-point` |
+| Growth Board | `/you/growth` |
+| Reviewing | `/admin/editorial`, `/admin/learning` |
+| Health, the only open address | `/api/health` |
+
+Render settings: build `npm ci --include=dev && npm run build`; start `npm run start`;
+health check `/api/health`; one instance. Node 22 comes from `package.json`.
 
 | Setting | Value | Secret |
 |---|---|---|
+| `ACCESS_GATE` | `password`. A site with a public address will not start until this is chosen | |
+| `ACCESS_GATE_PASSWORD` | 20 or more random characters | **Yes** |
 | `NEXT_PUBLIC_SITE_URL` | The staging address. Needed at build time, so rebuild after changing it | |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | From the project. Also build-time | |
-| `SUPABASE_SERVICE_ROLE_KEY` | From the project | **Yes** |
-| `INTAKE_WORKER_SECRET` | 32 or more random characters | **Yes** |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | From the **new** project. Also build-time | |
+| `SUPABASE_SERVICE_ROLE_KEY` | From the **new** project | **Yes** |
 | `MEDIA_BUCKET` | `vshares-originals` | |
 | `TRUSTED_PROXY_HOPS` | `1`, then confirmed on staging: too high lets a visitor fake their address | |
 | `AI_PROVIDER`, `BOT_PROTECTION` | `off` | |
 
-A staging address is unlisted, **not private**: anyone who has it can open it. Drafts
-stay hidden from them.
+**Who can see it.** Chrome asks for the staging password before any page, image, video or
+form. Without it everything but the health check answers "not allowed", and search engines
+are told to stay out. Inside, the usual rules still apply: sign-in by email link, adults
+only, practice without an account keeps nothing, and only reviewed cards are public. The
+file upload and scheduled-job addresses are outside the password because each needs its own
+key. It is one shared password: change it if it is passed on.
 
-**Smoke test, on a phone.** Home, feed, one subject, sign in by email, save a card, sign
-out; a draft's address says not found; upload a 50 MB test file and delete it; play,
-seek and pause a video; export and delete a test account.
+**Sign-in email.** Supabase's own sender allows two messages an hour, only to members of the
+Supabase organisation. That is enough for the owner. Anybody else needs an email service first.
+
+**Intake, publishing and AI stay off** apart from step 8, which makes no card. No scheduled job runs until an original goes on staging.
 
 ### Stage B: first original
 
@@ -48,8 +81,8 @@ is high impact.
 
 ### Stage C: pilot
 
-A second, separate Supabase project on the Pro plan, so test data never mixes with real
-people's. Then a domain, a verified email sender, bot protection, the privacy notice, the
+The existing project, upgraded by its own plan, on the Pro plan. Staging stays separate, so
+test data never mixes with real people's. Then a domain, a verified email sender, bot protection, the privacy notice, the
 DPIA and the scheduled jobs. Ten people first, then the rest.
 
 ### Rolling back
@@ -67,27 +100,33 @@ database. It only shows a plainer error when a review is missing.
 
 ### Backups
 
-Staging, on the free plan, has none: run `pg_dump` before every migration and keep the
-file off the repository. The pilot's Pro plan keeps seven daily backups; also run
-`pg_dump` weekly and before each migration. Neither covers uploaded files, so keep every
-master video and manifest. Rehearse one restore of the hosted backup before inviting anyone.
+Staging holds nothing that cannot be loaded again, so it has no backup. For the existing
+project see `VSHARES_HOSTED_MIGRATION_PLAN.md`. The pilot's Pro plan keeps seven daily
+backups; also take the same three files weekly and before each migration. None of this covers uploaded
+files, so keep every master video and manifest.
 
 ### Monthly cost
 
-Prices read on 2026-12-26, before tax. Traffic: `VSHARES_ORIGINALS_INTAKE.md` §4.
+Read on Render's and Supabase's own pages on 2026-12-26, before tax.
 
 | | Staging | Pilot |
 |---|---|---|
 | Supabase | $0 | $25 |
-| Render web service, 1 CPU and 2 GB | $25 | $25 |
-| Render scheduled job | about $1 to $2 | about $1 to $2 |
+| Render web service | $7 (0.5 CPU, 512 MB) | $25 (1 CPU, 2 GB) |
+| Render scheduled job | none | about $1 to $2 |
 | Render workspace, email, Turnstile, AI | $0 | $0 |
-| **Total** | **about $27** | **about $52, plus traffic and a domain** |
+| **Total** | **$7** | **about $52, plus traffic and a domain** |
 
-Running staging beside the pilot adds about $27, or nothing while it is suspended or deleted.
+- Render bills by the second, so a part month costs less. Included: 5 GB of traffic, then
+  $0.15 per GB; 500 build minutes.
+- A free Supabase project sleeps after a week unused and is woken by hand.
+- Adding the scheduled job later is at least $1 a month.
+- One person opening pages and uploading 50 MB peaked at 256 MB of the 512 MB, measured
+  on a copy held to that size.
 
-**Not verified:** Render's request-size and timeout limits and its shortest job interval
-(not stated on its pages), and the price of a domain.
+**Not stated on Render's pages:** its request-size and timeout limits, whether a card is
+needed, and what a suspended service costs. Step 7 settles the first. Deleting the service
+is the certain way to stop the charge.
 
 ### First-upload checklist
 

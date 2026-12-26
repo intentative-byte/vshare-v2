@@ -903,3 +903,34 @@ names). The app was right both times.
 
 **Not tested:** anything hosted; a live bot-protection provider; a live AI model; a manual
 screen-reader pass; real phones; Genesis 02 and 06.
+
+## 2026-12-26 — Operation Originals IV, staging readiness
+
+Production build, on throwaway local stacks, through the staging password unless noted.
+
+| Check | Result |
+|---|---|
+| Unit | 487 passed, 10 skipped (they call live websites) |
+| Database | 38 files, 781 assertions, 0 failed |
+| Review concurrency; upgrade with simultaneous publishing | passed |
+| Backup and restore on plain PostgreSQL | 9 of 9 |
+| Hosted upgrade and restore, on Supabase's images with its own backup tool | 17 of 17; ten drafts unchanged |
+| Browser, no sign-in / with sign-in (phone and desktop) | 94 / 78 passed |
+| Editorial / originals / learning | 11 / 14 / 12 passed |
+| Engineering path, on a copy holding only the fixtures | 5 passed; Value Score 80, as worked out by hand first |
+| Staging recipe from an empty project | passed; refuses to run twice |
+| Outside check with a 50 MB upload, held to 0.5 CPU and 512 MB | 30 of 30; memory peaked at 256 MB |
+| Types, lint, hygiene, build; `npm audit --omit=dev` | passed; 0 |
+
+**What the rehearsals caught, now fixed.** A plain restore of Supabase's own backup opened
+server-only functions to visitors and lost two triggers. The first fixture loader made an
+account that stopped the sign-in service listing its users. The subjects could not be
+loaded without the ten real drafts. Resized images were outside the password. An upload
+refused by the check gave no reason.
+
+**Simulated:** the four days between the two attempts, by backdating the test learner's own
+rows. On staging the days have to pass.
+
+**Not tested:** anything hosted, including Supabase's management API and Render's upload
+limit; a backup of the real hosted project; a live bot-protection provider; a live AI model;
+a manual screen-reader pass; real phones; Genesis 02 and 06.

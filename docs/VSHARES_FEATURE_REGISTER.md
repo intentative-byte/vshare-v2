@@ -185,3 +185,6 @@ table of a hundred rows.
 | Bot protection switch | implemented, off; not tested against a live provider |
 | Replacing a draft's dead source link | implemented, tested locally |
 | Release gate on every card, quiz and explanation | implemented, tested locally |
+| Staging password | implemented, tested locally |
+| Fixture-only staging data and a complete engineering path | implemented, tested locally |
+| Restoring a hosted backup safely | rehearsed locally; never run on the hosted project |

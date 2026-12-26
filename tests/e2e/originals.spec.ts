@@ -278,6 +278,12 @@ test.describe("originals, from upload to release", () => {
     const file = `/media/${media[SHADOW]}/file`;
     const whole = await request.get(file);
     expect(sha256(await whole.body())).toBe(manifestOf(SHADOW).files.media.sha256);
+    if (process.env.E2E_ACCESS_PASSWORD) {
+      // Behind the staging password, released media is still closed to anyone without it.
+      for (const path of [file, `/media/${media[SHADOW]}/captions`, `/_next/image?url=${encodeURIComponent(file)}&w=640&q=75`]) {
+        expect((await fetch(`http://127.0.0.1:3100${path}`)).status).toBe(401);
+      }
+    }
     const part = await request.get(file, { headers: { range: "bytes=100-199" } });
     expect([part.status(), (await part.body()).length, part.headers()["content-range"]]).toEqual([206, 100, `bytes 100-199/${manifestOf(SHADOW).files.media.bytes}`]);
     expect((await request.get(file, { headers: { "if-none-match": whole.headers().etag! } })).status()).toBe(304);

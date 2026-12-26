@@ -67,20 +67,21 @@ Prices read on 2026-12-26, before tax.
 - **A container host such as Render fits.** Its pages state no
   request-size or timeout limit, so upload a 50 MB file on staging before relying on it.
 
-| | Free trial | Pilot (recommended) |
+| | Staging | Pilot (recommended) |
 |---|---|---|
 | Supabase | $0: 1 GB files, 5 GB traffic, **no backups, pauses after a week idle** | Pro $25: 100 GB files, 250 GB traffic, daily backups |
-| Render, 1 CPU and 2 GB | $25 | $25 |
+| Render web service | $7: 0.5 CPU, 512 MB | $25: 1 CPU, 2 GB |
 | Render workspace | Hobby $0, 5 GB traffic, then $0.15 per GB | the same |
 | Sign-in email (Resend) | $0: 3,000 a month, 100 a day | $0 |
-| Render scheduled job, once a minute | about $1 to $2 | about $1 to $2 |
+| Render scheduled job, once a minute | none until an original goes there | about $1 to $2 |
 | Turnstile | $0 | $0 |
 | Anthropic | $0, off | $0, off |
-| **A month** | **about $27** | **about $52, plus video traffic and a domain** |
+| **A month** | **$7**  | **about $52, plus video traffic and a domain** |
 
-Render's next size down is $7 for half a CPU and 512 MB. The app reached 505 MB while
-every browser suite ran at once, so that size is not recommended. The scheduled job is
-$0.00016 a minute of running time with a $1 minimum; its shortest interval is not stated.
+512 MB is enough for one person: a 50 MB upload, its checks and a phone session peaked at
+256 MB. It is not enough for a pilot: the app reached 505 MB while every browser suite ran
+at once. The scheduled job is $0.00016 a minute of running time with a $1 minimum; its
+shortest interval is not stated.
 
 **Video traffic.** One full play of a 22 MB video is counted twice: out of storage and
 out of the app. 1,000 full plays is about 22 GB, so about $2.50 on Render and nothing

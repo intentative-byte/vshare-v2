@@ -148,3 +148,11 @@ Expected cost, **estimated, not measured**: about $0.03 to $0.05 a draft on the
 default model at $4 in and $20 out per million tokens, so roughly $2 to $3, with
 $5 as a hard stop. $5 is also the smallest purchase. Turn drafting on only if
 the drafts pass the gate and a reviewer prefers them side by side.
+
+## Worked example
+
+`fixtures/staging/engineering-path.json` is the smallest path that earns a score: two cards,
+two quizzes, six understanding and four "use it" questions. Taken twice, three or more days
+apart, it gives 5 of 6, 9 of 10, 3 of 4 and one of two quizzes improved, so
+33.3 + 27 + 15 + 5 = **80**. `tests/e2e/engineering-path.spec.ts` proves it in the browser,
+with the days simulated. On staging they have to pass.

@@ -221,6 +221,11 @@ approves it.**
 | Changing a card after approval | New words, a new source or a rise to high impact take it out of public | Test 370 |
 | One reviewer releasing a high-impact quiz or explanation | Two different approvers, recorded in `learning_approvals` | Test 370 |
 | Embedded third-party media | Cannot be published at all until it has a review of its own | Test 270 |
+| A stranger opening staging | One password in front of pages, media, resized images and forms; compared in constant time; the site will not start with the choice unmade | `check-staging.mjs`; all browser suites run through it |
+| A restored backup with looser permissions than the original | `supabase/recovery/`, run with every restore | `rehearse-hosted-upgrade.mjs --show-hole` |
+
+**Limit of the staging password:** it is shared, so it cannot say who used it, and it does
+not replace sign-in or roles.
 
 **Closed 2026-12-26:** publishing an ordinary card without the editorial ledger, and a new
 version of a published card going live at once.

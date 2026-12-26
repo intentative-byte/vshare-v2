@@ -1,6 +1,6 @@
 ## Current state, 2026-12-26
 
-**Stopped at the final release gate.** Built and tested locally; not deployed, no
+**Ready for private staging, waiting for approval.** `VSHARES_RELEASE_PLAN.md` §0. Built and tested locally; not deployed, no
 hosted migration applied, nothing published. The bullets under "Earlier state" are
 history.
 
@@ -10,7 +10,8 @@ history.
 - Value Levels, quizzes, Growth Board, explainable adaptation, optional AI drafting (off).
 - Card 4 and Card 7 packages and the hosted migration plan: ready to approve.
 
-**Waiting for the owner:** hosted migrations; a host, domain and email sender; bot
+**Waiting for the owner:** the staging plan ($7 a month); separately, the eight hosted
+migrations; for the pilot, a domain and email sender; bot
 protection provider; a second human reviewer; Genesis 02 and 06 files with their
 rights; advice on the Children's Code before inviting under-18s.
 
@@ -46,6 +47,16 @@ rights; advice on the Children's Code before inviting under-18s.
 | D10 | Historical brand assets: if a logo or screenshots of the earlier version exist, supply them as reference; none are in the repository | Otherwise proceed with the specified black / gold / silver / blue system | M1 reference screens |
 
 ## Log
+
+### 2026-12-26 — Operation Originals IV, staging readiness
+
+- `fb535cb` and `fbd940f` backed up by a normal push, after a clean scan.
+- Staging password over every page and file (D-147); outside check, `check-staging.mjs`.
+- Staging redesigned as a new project with labelled fixtures only (D-148, D-149). The ten
+  drafts are not involved.
+- One engineering path proven from review to a Value Score of 80.
+- Backup and restore rehearsed with Supabase's own tool. Found and closed a hole (D-150).
+- **Blocked:** Genesis 02 and 06 did not arrive, so nothing was imported.
 
 ### 2026-12-26 — Operation Originals III, release gate
 

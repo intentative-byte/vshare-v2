@@ -4,16 +4,21 @@
 //   STAGING_PASSWORD=... node scripts/check-staging.mjs https://<address>
 //   STAGING_PASSWORD=... VSHARES_INTAKE_TOKEN=... node scripts/check-staging.mjs https://<address> --upload
 //
-// --upload needs Intake switched on. It sends one 50 MB test file and never
-// submits it for checking, so no card is made; the file is deleted within a day.
+// Without STAGING_PASSWORD it checks only what a stranger and an upload meet, so
+// nobody has to be given the password; it says what it left out.
+//
+// --upload needs Intake switched on and the key of a producer named "claude", as
+// in docs/intake. It sends one 50 MB test file and never submits it for checking,
+// so no card is made. The scheduled job deletes the file after a day; without
+// that job it stays in the private store.
 // Neither secret is printed.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 const base = process.argv[2];
 const password = process.env.STAGING_PASSWORD;
-if (!base || !password) {
-  console.error("Give the address, and STAGING_PASSWORD in the environment.");
+if (!base) {
+  console.error("Give the address.");
   process.exit(2);
 }
 const local = ["127.0.0.1", "localhost"].includes(new URL(base).hostname);
@@ -49,17 +54,21 @@ if (!local) {
   check("plain http is sent to https", plain.status >= 301 && plain.status <= 308 && plain.headers.get("location")?.startsWith("https:"), plain.status);
 }
 
-console.log("With the password");
-const home = await get("/", basic(password));
-check("the home page opens", home.status === 200, home.status);
-check("search engines are told to stay away", home.headers.get("x-robots-tag")?.includes("noindex"));
-check("the security headers are there", ["content-security-policy", "strict-transport-security", "x-content-type-options"].every((h) => home.headers.has(h)));
-check("it is ready, with its database", (await get("/api/ready", basic(password))).status === 200);
-const subjects = await (await get("/explore", basic(password))).text();
-const count = new Set(subjects.match(/href="\/explore\/[a-z-]+"/g)).size;
-check("all nineteen subjects are there", count === 19, count);
-check("staff pages still need a staff account", (await get("/admin", basic(password))).status === 404);
-check("a draft stays hidden", (await get("/c/getting-to-sleep-nhs-guidance", basic(password))).status === 404);
+if (password) {
+  console.log("With the password");
+  const home = await get("/", basic(password));
+  check("the home page opens", home.status === 200, home.status);
+  check("search engines are told to stay away", home.headers.get("x-robots-tag")?.includes("noindex"));
+  check("the security headers are there", ["content-security-policy", "strict-transport-security", "x-content-type-options"].every((h) => home.headers.has(h)));
+  check("it is ready, with its database", (await get("/api/ready", basic(password))).status === 200);
+  const subjects = await (await get("/explore", basic(password))).text();
+  const count = new Set(subjects.match(/href="\/explore\/[a-z-]+"/g)).size;
+  check("all nineteen subjects are there", count === 19, count);
+  check("staff pages still need a staff account", (await get("/admin", basic(password))).status === 404);
+  check("a draft stays hidden", (await get("/c/getting-to-sleep-nhs-guidance", basic(password))).status === 404);
+} else {
+  console.log("With the password: NOT CHECKED, no STAGING_PASSWORD was given. Look at these pages yourself.");
+}
 
 if (process.argv.includes("--upload")) {
   console.log("A 50 MB upload");
@@ -94,7 +103,7 @@ if (process.argv.includes("--upload")) {
   };
   const batch = await api("POST", "batches", JSON.stringify({ idempotency_key: name, items: [manifest] }));
   const item = batch.data?.items[0];
-  check("a submission opens", item?.state === "receiving", batch.error?.message ?? item?.state);
+  check("a submission opens", item?.state === "receiving", batch.error?.message ?? JSON.stringify(item?.state === "receiving" ? item.state : item));
   if (item?.state === "receiving") {
     const started = Date.now();
     const damaged = Buffer.from(file);

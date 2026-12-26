@@ -12,6 +12,9 @@
 //     node scripts/apply-to-project.mjs --confirm
 //
 //   Add --seed to also load the taxonomy and the ten draft cards.
+//   Add --subjects to load the taxonomy alone, for a staging project.
+//   Add --print to write the SQL to standard output instead, as one transaction,
+//   for a project whose database port cannot be reached. It needs no DATABASE_URL.
 //   Add --dry-run to list what would be applied and exit.
 //   Add --after=<version> for a project that already has the migrations up to
 //   and including that one, for example --after=20261120120000.
@@ -27,15 +30,16 @@ import { join } from "node:path";
 const databaseUrl = process.env.DATABASE_URL;
 const confirm = process.argv.includes("--confirm");
 const seed = process.argv.includes("--seed");
+const subjects = process.argv.includes("--subjects");
 const dryRun = process.argv.includes("--dry-run");
 
-if (!databaseUrl) {
+if (!databaseUrl && !process.argv.includes("--print")) {
   console.error("DATABASE_URL is not set. Use the project's direct connection string.");
   process.exit(2);
 }
 
 // Safety: never run against the local test scratch database.
-if (/vshares_db_tests|vshares_drill|vshares_perf|vshares_analytics/.test(databaseUrl)) {
+if (databaseUrl && /vshares_db_tests|vshares_drill|vshares_perf|vshares_analytics/.test(databaseUrl)) {
   console.error("Refusing: DATABASE_URL points at a local test database, not a project.");
   process.exit(2);
 }
@@ -57,7 +61,18 @@ const seeds = readdirSync("supabase/seed")
   .sort()
   .map((f) => join("supabase/seed", f));
 
-const plan = [...migrations, ...(seed ? seeds : [])];
+const plan = [...migrations, ...(seed ? seeds : subjects ? seeds.filter((f) => f.includes("010_taxonomy")) : [])];
+
+if (process.argv.includes("--print")) {
+  // Without a connection there is nothing to compare --after with, so only a new project.
+  if (after !== undefined) {
+    console.error("--print is for a new, empty project only. It cannot check where an existing one is.");
+    process.exit(2);
+  }
+  const empty = "do $$ begin if to_regclass('public.content_items') is not null then raise exception 'Refusing: this project is not empty.'; end if; end $$;";
+  process.stdout.write(["begin;", empty, ...plan.map((file) => readFileSync(file, "utf8")), "commit;", ""].join("\n"));
+  process.exit(0);
+}
 
 console.log("Will apply, in order:\n");
 for (const file of plan) console.log(`  ${file}`);
