@@ -1,5 +1,5 @@
-import { test, expect } from "@playwright/test";
-import { localEnv, signInAs, signOut, TEST_IDENTITIES } from "./support/local-supabase";
+import { test, expect, type Locator, type Page } from "@playwright/test";
+import { asService, localEnv, signInAs, signOut, TEST_IDENTITIES } from "./support/local-supabase";
 
 /**
  * Authenticated editorial end-to-end tests (Phase 10.13 T7).
@@ -47,71 +47,84 @@ test.describe("authenticated editorial workbench", () => {
     expect(res?.status()).toBe(404);
   });
 
-  test("a draft shows its current immutable revision", async ({ page }) => {
-    await signInAs(page, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
+  const open = async (page: Page, title: string | RegExp) => {
     await page.goto("/admin/editorial");
+    const item = page.locator("details").filter({ hasText: title }).first();
+    await item.locator("summary").first().click();
+    return item;
+  };
+  const decide = async (item: Locator, decision: string, rationale: string) => {
+    await item.getByLabel("Decision", { exact: true }).selectOption(decision);
+    await item.getByLabel("Rationale").fill(rationale);
+    await item.getByRole("button", { name: "Record decision" }).click();
+  };
+  const drafts = (highImpact: boolean) =>
+    asService<Array<{ id: string; current_version_id: string; version: { title: string } }>>(
+      env!,
+      `/rest/v1/content_items?status=eq.draft&is_high_impact=is.${highImpact}&order=created_at,slug&limit=1&select=id,current_version_id,version:content_versions!content_items_current_version_fkey(title)`,
+    ).then((rows) => rows[0]!);
+
+  test("a draft shows its current immutable revision", async ({ page }) => {
+    const draft = await drafts(false);
+    await signInAs(page, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
+    const item = await open(page, draft.version.title);
     // Each item names the exact revision it binds decisions to.
-    await expect(page.getByText(/revision/i).first()).toBeVisible();
+    await expect(item.getByText("the exact revision under review", { exact: false })).toContainText(draft.current_version_id.slice(0, 8));
   });
 
   test("a moderator records a decision and it persists in the audit ledger", async ({ page }) => {
+    const draft = await drafts(false);
+    const rationale = "The first takeaway needs a source-grounded rewrite before approval.";
     await signInAs(page, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
-    await page.goto("/admin/editorial");
-    const panel = page.locator("details").first();
-    await panel.locator("summary").click();
-    await panel.getByLabel(/decision/i).selectOption("request_revision");
-    await panel.getByLabel(/rationale/i).fill("The first takeaway needs a source-grounded rewrite before approval.");
-    await panel.getByRole("button", { name: /record decision/i }).click();
-    await expect(panel.getByText(/recorded in the audit ledger/i)).toBeVisible();
-    // Persisted: a reload still shows the decision from the database.
-    await page.reload();
-    await panel.locator("summary").click();
-    await expect(panel.getByText(/Audit ledger/i)).toBeVisible();
+    await decide(await open(page, draft.version.title), "request_revision", rationale);
+    await expect(page.getByText("Decision recorded in the audit ledger.")).toBeVisible();
+    // Persisted: a fresh load still shows the decision from the database.
+    await expect((await open(page, draft.version.title)).getByRole("listitem").filter({ hasText: rationale })).toBeVisible();
   });
 
   test("high-impact content needs two distinct reviewers (quorum)", async ({ page, browser }) => {
-    // Reviewer A approves the high-impact draft: not yet eligible.
+    const draft = await drafts(true);
     await signInAs(page, env!, TEST_IDENTITIES.adminA, ["admin", "moderator"]);
-    await page.goto("/admin/editorial");
-    const hi = page.locator("details", { hasText: /high-impact/i }).first();
-    await hi.locator("summary").click();
-    await hi.getByLabel(/decision/i).selectOption("approve");
-    await hi.getByLabel(/rationale/i).fill("Reviewer A approves; a second independent reviewer is still required.");
-    await hi.getByRole("button", { name: /record decision/i }).click();
-    await expect(hi.getByText(/not yet eligible|recorded/i)).toBeVisible();
+    const first = await open(page, draft.version.title);
+    await decide(first, "approve", "Reviewer A approves; a second independent reviewer is still required.");
+    await expect(first.getByText("Decision recorded in the audit ledger.")).toBeVisible();
+    await expect(first.getByText("not met", { exact: true })).toBeVisible();
 
-    // Reviewer B (distinct) approves the same revision: now eligible.
-    const ctxB = await browser.newContext();
-    const pageB = await ctxB.newPage();
-    await signInAs(pageB, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
-    await pageB.goto("/admin/editorial");
-    const hiB = pageB.locator("details", { hasText: /high-impact/i }).first();
-    await hiB.locator("summary").click();
-    await hiB.getByLabel(/decision/i).selectOption("approve");
-    await hiB.getByLabel(/rationale/i).fill("Independent second reviewer B approves this revision.");
-    await hiB.getByRole("button", { name: /record decision/i }).click();
-    await expect(hiB.getByText(/meets the approval quorum/i)).toBeVisible();
-    await ctxB.close();
+    const context = await browser.newContext({ baseURL: "http://127.0.0.1:3100" });
+    const other = await context.newPage();
+    await signInAs(other, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
+    const second = await open(other, draft.version.title);
+    await decide(second, "approve", "Independent second reviewer B approves this revision.");
+    await expect(second.getByText("quorum met", { exact: true })).toBeVisible();
+    await context.close();
   });
 
   test("the same reviewer cannot approve the same revision twice (duplicate rejection)", async ({ page }) => {
+    const draft = await drafts(true);
     await signInAs(page, env!, TEST_IDENTITIES.adminA, ["admin", "moderator"]);
-    await page.goto("/admin/editorial");
-    const hi = page.locator("details", { hasText: /high-impact/i }).first();
-    await hi.locator("summary").click();
-    await hi.getByLabel(/decision/i).selectOption("approve");
-    await hi.getByLabel(/rationale/i).fill("Reviewer A attempts a second approval of the same revision.");
-    await hi.getByRole("button", { name: /record decision/i }).click();
-    await expect(hi.getByText(/already approved this revision/i)).toBeVisible();
+    const item = await open(page, draft.version.title);
+    await decide(item, "approve", "Reviewer A attempts a second approval of the same revision.");
+    await expect(item.getByText(/already approved this revision/i)).toBeVisible();
   });
 
   test("a superseded revision no longer establishes eligibility (stale decision)", async ({ page }) => {
-    // After a new revision is published for the card, prior approvals are shown
-    // superseded and the item is no longer eligible. (A new revision is added out
-    // of band by the setup; this asserts the UI reflects the DB invalidation.)
+    const draft = await drafts(true);
+    const [old] = await asService<Array<Record<string, unknown>>>(
+      env!,
+      `/rest/v1/content_versions?id=eq.${draft.current_version_id}&select=content_id,summary,takeaways,next_step,source_name`,
+    );
+    const title = "A corrected high-impact card title";
+    const [next] = await asService<Array<{ id: string }>>(env!, "/rest/v1/content_versions?select=id", {
+      method: "POST",
+      body: { ...old, title, version_no: 2 },
+      prefer: "return=representation",
+    });
+    await asService(env!, `/rest/v1/content_items?id=eq.${draft.id}`, { method: "PATCH", body: { current_version_id: next!.id } });
+
     await signInAs(page, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
-    await page.goto("/admin/editorial");
-    await expect(page.getByText(/superseded|not yet eligible/i).first()).toBeVisible();
+    const item = await open(page, title);
+    await expect(item.getByText("not met", { exact: true })).toBeVisible();
+    await expect(item.getByText("(superseded)")).toHaveCount(2);
   });
 
   test("session expiry is handled without a false success", async ({ page }) => {

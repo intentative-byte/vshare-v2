@@ -28,7 +28,7 @@ test.describe("value session with a catalogue", () => {
 
     await page.getByRole("button", { name: "Why this?" }).click();
 
-    const reasons = page.locator("ul li", { hasText: /./ });
+    const reasons = page.getByRole("main").getByRole("article").getByRole("listitem");
     await expect(reasons.first()).toBeVisible();
   });
 
@@ -36,8 +36,9 @@ test.describe("value session with a catalogue", () => {
     await page.goto("/learn");
 
     // Walk to the end of the session.
+    await expect(page.getByText(/Card 1 of/)).toBeVisible();
     for (let step = 0; step < 10; step += 1) {
-      const next = page.getByRole("button", { name: /Next|Finish session/ });
+      const next = page.getByRole("button", { name: /^(Next|Finish session)$/ });
 
       if ((await next.count()) === 0) {
         break;

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import type { Page } from "@playwright/test";
 
@@ -61,19 +61,24 @@ export async function asService<T>(env: LocalEnv, path: string, init: { method?:
 /**
  * Signs a labelled test identity in, creating it first if this stack is new.
  *
- * The session is a real one, issued by the LOCAL auth service for a password
- * known only to this call, and stored in the cookies the app's own library
+ * The session is a real one, issued by the LOCAL auth service, and stored in the cookies the app's own library
  * writes. Nothing in the app is bypassed: it verifies the session as always.
  */
 export async function signInAs(page: Page, env: LocalEnv, email: string, roles: Array<"admin" | "moderator"> = []): Promise<string> {
-  const password = randomUUID();
-  const { users } = await asService<{ users: Array<{ id: string; email: string }> }>(env, "/auth/v1/admin/users?per_page=200");
-  let id = users.find((user) => user.email === email)?.id;
-  if (id) {
-    await asService(env, `/auth/v1/admin/users/${id}`, { method: "PUT", body: { password } });
-  } else {
-    id = (await asService<{ id: string }>(env, "/auth/v1/admin/users", { method: "POST", body: { email, password, email_confirm: true } })).id;
-  }
+  // Stable for one local stack, whose keys are random, so suites can run side by side.
+  const password = createHash("sha256").update(`${env.serviceKey}:${email}`).digest("hex");
+  const find = async () =>
+    (await asService<{ users: Array<{ id: string; email: string }> }>(env, "/auth/v1/admin/users?per_page=200")).users.find(
+      (user) => user.email === email,
+    )?.id;
+  const id =
+    (await find()) ??
+    (await asService<{ id: string }>(env, "/auth/v1/admin/users", { method: "POST", body: { email, password, email_confirm: true } }).then(
+      (user) => user.id,
+      // Another worker created it first.
+      find,
+    ));
+  if (!id) throw new Error(`could not create ${email}`);
   for (const role of roles) {
     await asService(env, "/rest/v1/user_roles", { method: "POST", body: { user_id: id, role }, prefer: "resolution=ignore-duplicates" });
   }

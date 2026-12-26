@@ -255,7 +255,10 @@ export async function handleTick(request: Request): Promise<Response> {
       checked.push({ contentId: job.manifest.content_id, state: await check(job) });
     }
     const expired = await expireSubmissions();
-    await removeObjects(expired);
+    // Left-over private files cost a little space; they must not stop a release.
+    await removeObjects(expired).catch((error: unknown) =>
+      logger.error({ event: "intake_cleanup_failed", requestId, files: expired.length, message: error instanceof Error ? error.message : "unknown" }),
+    );
     const publisher = await runPublisher();
     logger.info({ event: "intake_tick", requestId, checked: checked.length, expired: expired.length, published: publisher.items.length });
     return respond(ok({ checked, expiredFiles: expired.length, publisher }), requestId);
