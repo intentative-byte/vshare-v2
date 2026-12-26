@@ -20,6 +20,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_id, true);
   perform test.become(p_mod);
+  perform test.review(v_id);
   perform public.moderate_content(v_id, 'approve');
   return v_id;
 end;

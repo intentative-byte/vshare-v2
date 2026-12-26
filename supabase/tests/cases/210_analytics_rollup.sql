@@ -45,7 +45,9 @@ begin
   perform public.record_link_check(v_card, true);
   perform public.record_link_check(v_card2, true);
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
+  perform test.review(v_card2);
   perform public.moderate_content(v_card2, 'approve');
 
   -- Two people do things.
@@ -138,6 +140,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   perform test.become(v_user);
@@ -206,6 +209,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   perform test.become(v_user);
@@ -276,6 +280,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   perform test.become(v_late);

@@ -36,7 +36,13 @@ export function LearningAdmin({ cards, quizzes, canDraft }: { cards: CardForLeve
   const act: Act = (work, done) =>
     startTransition(async () => {
       const result = await work();
-      setMessage(result.ok ? done : result.error.message);
+      setMessage(
+        !result.ok
+          ? result.error.message
+          : result.data === false
+            ? "Your approval is recorded. This card is high impact, so one more reviewer is needed."
+            : done,
+      );
       router.refresh();
     });
 

@@ -23,8 +23,11 @@ begin
 
   perform test.become(v_a);
   perform test.refuses(format('select public.set_value_level(%L, ''explore'', ''ok'')', v_ver), 'a label needs a real reason');
+  perform test.refuses(format('select public.set_value_level(%L, ''explore'', ''Short words and one idea.'')', v_ver), 'nor can its author judge who it suits');
+  perform test.become(v_b);
   perform public.set_value_level(v_ver, 'explore', 'Short words and one idea at a time.');
   perform test.equals((select level::text from public.content_items where id = v_card), 'advanced', 'labelling an age does not change how hard the card is');
+  perform test.become(v_a);
   perform test.ok(exists (select 1 from public.audit_log where action = 'content.value_level' and target_id = v_card::text), 'the label is audited');
   v_exp := public.add_level_explanation(v_ver, 'explore', 'An explanation in short words that anyone of about nine could follow.', true);
   perform test.refuses(format('select public.approve_level_explanation(%L)', v_exp), 'an author cannot approve their own explanation');
@@ -37,6 +40,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_b);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
   v_exp2 := public.add_level_explanation(v_ver, 'explore', 'A better explanation in short words, still waiting for somebody to check it.', false);
 

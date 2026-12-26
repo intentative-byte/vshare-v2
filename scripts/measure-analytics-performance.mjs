@@ -106,7 +106,10 @@ psql(
   update public.content_items c set current_version_id = v.id
   from public.content_versions v where v.content_id = c.id;
 
+  -- Synthetic rows in a scratch database, so the release gate stands aside.
+  set session_replication_role = replica;
   update public.content_items set status = 'published';
+  set session_replication_role = origin;
   `,
 );
 

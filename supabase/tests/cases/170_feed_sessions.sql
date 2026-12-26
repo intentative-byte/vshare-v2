@@ -83,6 +83,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   perform test.become(v_user);
@@ -163,7 +164,9 @@ begin
   perform public.record_link_check(v_card_a, true);
   perform public.record_link_check(v_card_b, true);
   perform test.become(v_mod);
+  perform test.review(v_card_a);
   perform public.moderate_content(v_card_a, 'approve');
+  perform test.review(v_card_b);
   perform public.moderate_content(v_card_b, 'approve');
 
   perform test.become(v_user);
@@ -248,6 +251,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   perform test.become(v_guest);
@@ -310,6 +314,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   perform test.become(v_user);

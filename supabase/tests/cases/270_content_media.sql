@@ -31,10 +31,18 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
-  -- Media rows: one published (reviewed + embeddable), one draft.
+  -- Embedded media is closed until it has a review of its own.
   perform test.become_service();
+  perform test.refuses(format('insert into public.content_media(content_id, provider, provider_id, original_url, channel, title, embeddable, status, reviewed_at)
+    values (%L, ''youtube'', ''aircAruvnKk'', ''https://www.youtube.com/watch?v=aircAruvnKk'', ''3Blue1Brown'', ''A title'', true, ''published'', now())', v_card),
+    'even the server cannot publish embedded media nobody can review yet');
+
+  -- What the public could see if it were open: one published row, one draft.
+  perform test.become_owner();
+  alter table public.content_media disable trigger content_media_closed;
   insert into public.content_media(content_id, provider, provider_id, original_url, channel, title, embeddable, captions_available, status, reviewed_at)
   values (v_card, 'youtube', 'aircAruvnKk', 'https://www.youtube.com/watch?v=aircAruvnKk', '3Blue1Brown', 'But what is a neural network?', true, true, 'published', now());
   insert into public.content_media(content_id, provider, provider_id, original_url, channel, title, embeddable, status)

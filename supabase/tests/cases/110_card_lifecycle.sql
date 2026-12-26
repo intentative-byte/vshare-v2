@@ -87,6 +87,7 @@ begin
   perform public.record_link_check(v_card, true);
 
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   perform test.equals(
@@ -189,6 +190,7 @@ begin
   perform public.record_link_check(v_card, true);
 
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   perform test.become_owner();

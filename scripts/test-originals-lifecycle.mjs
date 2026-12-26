@@ -30,7 +30,7 @@ const check = (ok, what) => {
   if (!ok) failed += 1;
 };
 
-const newMigrations = 7;
+const newMigrations = 8;
 const migrations = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort();
 const apply = (files) => files.forEach((f) => run(readFileSync(f, "utf8")));
 

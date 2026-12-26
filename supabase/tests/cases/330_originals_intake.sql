@@ -263,11 +263,11 @@ begin
   select id, current_version_id into v_hi, v_hv from public.content_items where slug = 'dot-original-money';
   perform public.record_link_check(v_hi, true);
   perform test.become(v_dot);
-  perform public.record_editorial_decision(v_hi, v_hv, 'approve', 'Approving my own work here.');
+  perform test.refuses(format('select public.record_editorial_decision(%L, %L, ''approve'', ''Approving my own work here.'')', v_hi, v_hv), 'a producer cannot approve their own work');
   perform test.become(v_mod);
   perform public.record_editorial_decision(v_hi, v_hv, 'approve', 'An independent look at it.');
-  perform test.ok(public.editorial_publication_eligible(v_hi), 'the ordinary quorum counts both');
-  perform test.equals(public.first_party_release_blockers(v_hi), array['needs_independent_approval'], 'a producer''s approval of their own work does not count');
+  perform test.ok(not public.editorial_publication_eligible(v_hi), 'one independent approval is not enough for high impact');
+  perform test.equals(public.first_party_release_blockers(v_hi), array['needs_independent_approval'], 'and the gate says so');
   perform test.become(v_admin);
   perform public.record_editorial_decision(v_hi, v_hv, 'approve', 'A second independent look at it.');
   perform test.equals(public.first_party_release_blockers(v_hi), '{}'::text[], 'two independent people clear a high-impact card');
@@ -293,7 +293,7 @@ begin
   perform test.equals((select count(id)::int from public.first_party_media where id = v_media), 0, 'and not after');
   perform test.become_service();
   perform test.ok((select status = 'archived' from public.content_items where id = v_hi)
-    and (select count(*) = 3 from public.editorial_decisions where content_id = v_hi)
+    and (select count(*) = 2 from public.editorial_decisions where content_id = v_hi)
     and exists (select 1 from public.first_party_media where id = v_media), 'the card, its decisions and its media record all remain');
   perform test.refuses(format('update public.first_party_media set revoked_at = null, revoked_reason = null where id = %L', v_media), 'a revocation is final');
   perform test.become(v_mod);
@@ -312,7 +312,7 @@ begin
   r := public.intake_open_batch(v_claude_t, 'batch-key-10', b, jsonb_build_array(pg_temp.manifest('claude-original-nine', 1, 'claude', e)));
   perform test.equals(r #>> '{items,0,state}', 'receiving', 'an expired submission can be opened again');
 
-  -- Ordinary link cards behave exactly as before.
+  -- Ordinary link cards pass the same editorial gate.
   perform test.become(v_mod);
   v_card := public.create_card('an-ordinary-link-card', (select id from public.topics where slug = 'or-topic'), 'https://www.gutenberg.org/ebooks/216',
     'Project Gutenberg', 'An ordinary link card title', 'A summary of this card that is long enough to satisfy the forty character floor.', array['A takeaway.'], 'Do the suggested thing.');
@@ -322,7 +322,9 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_mod);
+  perform test.refuses(format('select public.moderate_content(%L, %L)', v_card, 'approve'), 'a link card nobody has reviewed cannot be published');
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
-  perform test.equals((select status::text from public.content_items where id = v_card), 'published', 'and are published as before');
+  perform test.equals((select status::text from public.content_items where id = v_card), 'published', 'and one that has been reviewed can');
 end;
 $$;

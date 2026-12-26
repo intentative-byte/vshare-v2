@@ -8,6 +8,7 @@
 do $$
 declare
   v_mod uuid;
+  v_rev uuid;
   v_user uuid;
   v_topic uuid := gen_random_uuid();
   v_cat uuid := gen_random_uuid();
@@ -24,10 +25,11 @@ declare
 begin
   perform test.reset();
   v_mod := test.create_user('c7-mod@example.com');
+  v_rev := test.create_user('c7-rev@example.com');
   v_user := test.create_user('c7-user@example.com');
 
   perform test.become_service();
-  insert into public.user_roles (user_id, role) values (v_mod, 'moderator');
+  insert into public.user_roles (user_id, role) values (v_mod, 'moderator'), (v_rev, 'moderator');
   insert into public.categories (id, slug, name, description)
   values (v_cat, 'c7-category', 'C7 category', 'A category for the Card 7 contract.');
   insert into public.topics (id, category_id, slug, name) values (v_topic, v_cat, 'c7-topic', 'C7 topic');
@@ -43,7 +45,9 @@ begin
     'Write one line about it.');
   select current_version_id into v_v1 from public.content_items where id = v_card;
   select current_version_id into v_other_v from public.content_items where id = v_other;
+  perform test.become(v_rev);
   perform public.record_editorial_decision(v_card, v_v1, 'approve', 'An approval of the uncorrected text.');
+  perform test.become(v_mod);
   perform test.ok(public.editorial_publication_eligible(v_card), 'the uncorrected revision had been approved');
 
   v_v2 := public.add_card_version(v_card, 'The actual steps to set up a business in the UK', v_summary,

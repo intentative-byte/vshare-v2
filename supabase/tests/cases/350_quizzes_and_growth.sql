@@ -83,6 +83,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_b);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   -- ------------------------------------------- answers do not leak ------
@@ -162,6 +163,7 @@ begin
   perform public.record_link_check(v_card, true);
   perform test.become(v_b);
   perform public.approve_quiz_version(v_ver);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   -- First, 3 of 8, all in the understanding part.

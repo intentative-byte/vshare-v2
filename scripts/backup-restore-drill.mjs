@@ -113,6 +113,7 @@ try {
     reset role;
 
     select set_config('request.jwt.claims', json_build_object('sub','0aaaaa00-0000-4000-8000-000000000002','role','authenticated')::text, false);
+    select test.review(id) from public.content_items where slug = 'a-restored-card';
     set role authenticated;
     select public.moderate_content((select id from public.content_items where slug = 'a-restored-card'), 'approve');
     reset role;

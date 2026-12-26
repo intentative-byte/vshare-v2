@@ -29,6 +29,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   -- Before completing anything, the timer is refused.
@@ -189,6 +190,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   perform test.become(v_user);

@@ -97,7 +97,7 @@ export const approveQuiz = defineAction({
   access: "moderator",
   input: z.strictObject({ versionId: id }),
   rateLimit: staff,
-  handler: async (input) => reply(await callAsViewer<null>("approve_quiz_version", { p_version_id: input.versionId })),
+  handler: async (input) => reply(await callAsViewer<boolean>("approve_quiz_version", { p_version_id: input.versionId })),
 });
 
 export const retireQuiz = defineAction({
@@ -153,5 +153,5 @@ export const approveExplanation = defineAction({
   access: "moderator",
   input: z.strictObject({ id }),
   rateLimit: staff,
-  handler: async (input) => reply(await callAsViewer<null>("approve_level_explanation", { p_id: input.id })),
+  handler: async (input) => reply(await callAsViewer<boolean>("approve_level_explanation", { p_id: input.id })),
 });

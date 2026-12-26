@@ -4,6 +4,7 @@
 do $$
 declare
   v_mod uuid;
+  v_rev uuid;
   v_user uuid;
   v_topic uuid := gen_random_uuid();
   v_cat uuid := gen_random_uuid();
@@ -24,9 +25,10 @@ declare
 begin
   perform test.reset();
   v_mod := test.create_user('c4-mod@example.com');
+  v_rev := test.create_user('c4-rev@example.com');
   v_user := test.create_user('c4-user@example.com');
   perform test.become_service();
-  insert into public.user_roles (user_id, role) values (v_mod, 'moderator');
+  insert into public.user_roles (user_id, role) values (v_mod, 'moderator'), (v_rev, 'moderator');
   insert into public.categories (id, slug, name, description)
   values (v_cat, 'c4-category', 'C4 category', 'A category for the Card 4 contract.');
   insert into public.topics (id, category_id, slug, name) values (v_topic, v_cat, 'c4-topic', 'C4 topic');
@@ -39,7 +41,9 @@ begin
   v_other := public.create_card('another-draft-card', v_topic, 'https://www.gov.uk/another', 'GOV.UK',
     'Another draft that must not move', v_summary, array['Something else entirely here.'], 'Write one line about it.');
   select current_version_id into v_v1 from public.content_items where id = v_card;
+  perform test.become(v_rev);
   perform public.record_editorial_decision(v_card, v_v1, 'approve', 'An approval of the old source.');
+  perform test.become(v_mod);
   perform test.become_service();
   perform public.record_link_check(v_card, true);
 

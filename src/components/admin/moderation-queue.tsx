@@ -96,7 +96,7 @@ export function ModerationQueue({ cards, status }: ModerationQueueProps) {
               ) : (
                 <>
                   <Button disabled={isPending} onClick={() => act(card.id, "approve")}>
-                    Approve and publish
+                    Publish
                   </Button>
                   <Button
                     variant="secondary"

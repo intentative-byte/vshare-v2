@@ -127,6 +127,32 @@ test.describe("authenticated editorial workbench", () => {
     await expect(item.getByText("(superseded)")).toHaveCount(2);
   });
 
+  test("a card is published only after somebody else approved that exact version", async ({ page, browser }) => {
+    const [draft] = await asService<Array<{ id: string; slug: string; version: { title: string } }>>(
+      env!,
+      "/rest/v1/content_items?status=eq.draft&is_high_impact=is.false&order=created_at.desc,slug.desc&limit=1&select=id,slug,version:content_versions!content_items_current_version_fkey(title)",
+    );
+    await asService(env!, "/rest/v1/rpc/record_link_check", { method: "POST", body: { p_content_id: draft!.id, p_reachable: true } });
+    await signInAs(page, env!, TEST_IDENTITIES.adminA, ["admin", "moderator"]);
+    await page.goto(`/admin/cards/${draft!.id}`);
+    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await expect(page.getByText(/has not been approved in Editorial yet/)).toBeVisible();
+    const visitor = await (await browser.newContext({ baseURL: "http://127.0.0.1:3100" })).newPage();
+    expect((await visitor.goto(`/c/${draft!.slug}`))?.status()).toBe(404);
+
+    await decide(await open(page, draft!.version.title), "approve", "Compared the card with its source, line by line.");
+    await expect(page.getByText(/now meets the approval quorum/)).toBeVisible();
+    await page.goto(`/admin/cards/${draft!.id}`);
+    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await expect.poll(async () => (await visitor.goto(`/c/${draft!.slug}`))?.status()).toBe(200);
+
+    // New words leave the public until somebody else has read them.
+    await page.getByRole("button", { name: "New version" }).click();
+    await page.getByRole("button", { name: "Save new version" }).click();
+    await expect.poll(async () => (await visitor.goto(`/c/${draft!.slug}`))?.status()).toBe(404);
+    await visitor.context().close();
+  });
+
   test("session expiry is handled without a false success", async ({ page }) => {
     await signInAs(page, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
     await page.goto("/admin/editorial");

@@ -45,7 +45,9 @@ begin
   perform public.record_link_check(v_video, true);
   perform public.record_link_check(v_article, true);
   perform test.become(v_mod);
+  perform test.review(v_video);
   perform public.moderate_content(v_video, 'approve');
+  perform test.review(v_article);
   perform public.moderate_content(v_article, 'approve');
 
   -- The learner runs a session over both cards.
@@ -161,6 +163,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   -- Completing raises the topic affinity.
@@ -212,6 +215,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
 
   -- 5. A brand-new learner, with no history and no feedback, can start a
@@ -281,6 +285,7 @@ begin
   perform test.become_service();
   perform public.record_link_check(v_card, true);
   perform test.become(v_mod);
+  perform test.review(v_card);
   perform public.moderate_content(v_card, 'approve');
   -- A separate draft, to prove the review cannot publish it.
   v_draft := public.create_card('gov-draft', v_topic, 'https://example.com/d',

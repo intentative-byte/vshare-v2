@@ -3,6 +3,7 @@
 -- hash-chained ledger with tamper detection. Real functions, real PostgreSQL.
 do $$
 declare
+  v_author uuid;
   v_mod1 uuid;
   v_mod2 uuid;
   v_user uuid;
@@ -17,12 +18,13 @@ declare
   v_lo_v uuid;
 begin
   perform test.reset();
+  v_author := test.create_user('ed-author@example.com');
   v_mod1 := test.create_user('ed-mod1@example.com');
   v_mod2 := test.create_user('ed-mod2@example.com');
   v_user := test.create_user('ed-user@example.com');
 
   perform test.become_service();
-  insert into public.user_roles(user_id, role) values (v_mod1, 'moderator'), (v_mod2, 'moderator');
+  insert into public.user_roles(user_id, role) values (v_author, 'moderator'), (v_mod1, 'moderator'), (v_mod2, 'moderator');
   insert into public.categories(id, slug, name, description, is_high_impact)
   values (v_hi_cat, 'ed-high', 'Ed High', 'High-impact editorial test category.', true),
          (v_lo_cat, 'ed-low', 'Ed Low', 'Ordinary editorial test category.', false);
@@ -32,7 +34,7 @@ begin
   values (v_hi_topic, v_hi_cat, 'ed-high-topic', 'Ed High Topic'),
          (v_lo_topic, v_lo_cat, 'ed-low-topic', 'Ed Low Topic');
 
-  perform test.become(v_mod1);
+  perform test.become(v_author);
   v_hi := public.create_card('editorial-high-card', v_hi_topic, 'https://example.com/ed-high',
     'Example Publisher', 'A high-impact editorial card',
     'A summary long enough to satisfy the minimum length the database applies to every card version here.',

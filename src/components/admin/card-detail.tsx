@@ -187,7 +187,7 @@ function ReviewPanel({ card, onChange }: { card: CardDetail; onChange: () => voi
           {canPublish ? (
             <>
               <Button disabled={isPending} onClick={() => act("approve")}>
-                Approve and publish
+                Publish
               </Button>
               <Button variant="secondary" disabled={isPending} onClick={() => act("reject")}>
                 Reject
@@ -205,11 +205,13 @@ function ReviewPanel({ card, onChange }: { card: CardDetail; onChange: () => voi
             </Button>
           ) : null}
         </div>
-        {card.isHighImpact ? (
-          <p className="text-xs text-silver-dim">
-            High impact: whoever approves this must not be the person who created it.
-          </p>
-        ) : null}
+        <p className="text-xs text-silver-dim">
+          Publishing needs this exact version approved in{" "}
+          <Link href="/admin/editorial" className="font-semibold text-blue underline">
+            Editorial
+          </Link>{" "}
+          by {card.isHighImpact ? "two people who did not write it" : "somebody who did not write it"}.
+        </p>
       </div>
     </section>
   );
@@ -261,7 +263,7 @@ function VersionForm({ card, onDone }: { card: CardDetail; onDone: () => void })
     <div className="mt-3 grid gap-3">
       <p className="text-sm text-silver-dim">
         A correction is a new version, never an edit of the old one. The history above keeps every
-        version.
+        version. If this card is public, it leaves the public until the new version is approved.
       </p>
       <TextField
         id={`v-title-${card.id}`}

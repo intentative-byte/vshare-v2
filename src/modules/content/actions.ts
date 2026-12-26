@@ -136,6 +136,17 @@ export const moderateCard = defineAction({
         );
       }
 
+      if (failure.includes("needs_independent_approval")) {
+        return fail(
+          "FORBIDDEN",
+          "This exact version has not been approved in Editorial yet. It needs one reviewer who did not write it, or two if it is high impact.",
+        );
+      }
+
+      if (failure.includes("open_objection")) {
+        return fail("FORBIDDEN", "A reviewer has an open objection to this version. Settle it in Editorial first.");
+      }
+
       return failWithDefault("UNAVAILABLE");
     }
 

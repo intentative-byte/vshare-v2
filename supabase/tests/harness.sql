@@ -182,6 +182,32 @@ begin
 end;
 $$;
 
+-- Two people who had no part in a card approve its current version, through the
+-- real function. Cards need this before they can be published; a test that is
+-- about the rule itself records its decisions by hand instead.
+create or replace function test.review(p_content_id uuid)
+returns void
+language plpgsql
+security definer
+as $$
+declare
+  v_claims text := current_setting('request.jwt.claims', true);
+  v_id uuid;
+begin
+  for i in 1..2 loop
+    v_id := md5('independent reviewer ' || i)::uuid;
+    insert into auth.users (id, email, is_anonymous) values (v_id, 'reviewer-' || i || '@example.com', false);
+    insert into public.user_roles (user_id, role) values (v_id, 'moderator');
+    perform set_config('request.jwt.claims', json_build_object('sub', v_id, 'role', 'authenticated')::text, true);
+    perform public.record_editorial_decision(p_content_id,
+      (select current_version_id from public.content_items where id = p_content_id), 'approve', 'Read it against its source.');
+    -- Gone again, so they never appear in a test's own counts. Decisions stay.
+    delete from auth.users where id = v_id;
+  end loop;
+  perform set_config('request.jwt.claims', coalesce(v_claims, ''), true);
+end;
+$$;
+
 -- Returns the database to an empty state. Called at the start of every test
 -- block so that each one is independent: a block can never pass or fail
 -- because of accounts another block created.
