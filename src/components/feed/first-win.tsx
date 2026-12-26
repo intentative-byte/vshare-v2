@@ -7,6 +7,7 @@ import { Card, CardBody, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 import { HighImpactNotice } from "@/components/catalogue/high-impact-notice";
 import { track, reportFirstWinSeconds } from "@/modules/analytics";
+import { asGuest } from "@/components/account/bot-check";
 import { setInteraction } from "@/modules/progress";
 import type { Card as ValueCard } from "@/modules/content";
 
@@ -30,6 +31,7 @@ export function FirstWin({
   const [completed, setCompleted] = useState(false);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   // Set in an effect rather than during render: the clock is impure, and a
   // re-render must not restart the timer.
   const arrivedAt = useRef<number | null>(null);
@@ -63,7 +65,9 @@ export function FirstWin({
 
     // This is the first action that has to survive, so it is where a guest
     // account is created. Reading up to this point left no trace.
-    const result = await setInteraction({ contentId: card.id, kind: "complete" });
+    const result = await asGuest(() => setInteraction({ contentId: card.id, kind: "complete" }));
+
+    setProblem(result.ok ? null : result.error.message);
 
     if (result.ok) {
       setCompleted(true);
@@ -92,7 +96,9 @@ export function FirstWin({
     }
 
     setBusy(true);
-    const result = await setInteraction({ contentId: card.id, kind: "save", value: !saved });
+    const result = await asGuest(() => setInteraction({ contentId: card.id, kind: "save", value: !saved }));
+
+    setProblem(result.ok ? null : result.error.message);
 
     if (result.ok) {
       setSaved(result.data.saved);
@@ -135,6 +141,9 @@ export function FirstWin({
             </Button>
           ) : null}
         </div>
+        <p role="status" className="mt-3 text-sm text-silver">
+          {problem ?? (saved ? "Saved to your library." : null)}
+        </p>
 
         <p className="mt-4 text-xs text-silver-dim">
           You can carry on without an account. Nothing here is locked.
@@ -189,6 +198,9 @@ export function FirstWin({
           {card.isOriginal ? "Open this original" : "Read the original"}
         </ButtonLink>
       </div>
+      <p role="alert" className="mt-3 text-sm text-danger">
+        {problem}
+      </p>
 
       <p className="mt-4 text-xs text-silver-dim">
         No account needed. <Link href="/explore" className="underline">Choose a different topic</Link>.

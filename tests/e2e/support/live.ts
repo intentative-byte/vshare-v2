@@ -52,11 +52,24 @@ export function requireLive(test: AnyTest): void {
 }
 
 /**
+ * Gives every test its own network address, as real visitors have. The limits
+ * under test stay exactly as they are: without this, a whole suite would be one
+ * very busy visitor. Uses the range reserved for documentation and tests.
+ */
+export function asSeparateVisitor(test: AnyTest): void {
+  test.beforeEach(async ({ page }: { page: import("@playwright/test").Page }) => {
+    const part = () => Math.floor(Math.random() * 254) + 1;
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": `198.18.${part()}.${part()}` });
+  });
+}
+
+/**
  * Gate a describe block of WRITE-dependent live tests. Skips the whole block
  * (and its hooks, so no setup or teardown runs) unless the service is
  * configured AND writes are explicitly authorised with VSHARES_LIVE_WRITES=true.
  */
 export function requireLiveWrites(test: AnyTest): void {
+  asSeparateVisitor(test);
   test.skip(!LIVE_CONFIGURED, "No live Supabase configured for this run.");
   test.skip(
     !LIVE_WRITES_ENABLED,

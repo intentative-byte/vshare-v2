@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineAction } from "@/platform/action";
 import { fail, failWithDefault, ok } from "@/platform/result";
 import { rateLimitRules } from "@/platform/rate-limit";
+import { botCheck, type BotCheck } from "@/platform/auth/bot-protection";
 import { safeNextPath } from "@/platform/auth/redirect";
 import {
   AuthError,
@@ -15,6 +16,7 @@ import {
   upgradeGuest as upgradeGuestSession,
 } from "@/platform/auth/provider";
 import {
+  ensureGuestInput,
   providerSignInInput,
   signInInput,
   signOutInput,
@@ -38,14 +40,26 @@ import type { Profile } from "./types";
  * to the caller, and the database enforces the same rules again.
  */
 
-export const requestMagicLink = defineAction({
+/** Sent back instead of doing the work when the bot check has not been answered. */
+type Challenge = { status: "challenge" } & BotCheck;
+
+function unanswered(botToken: string | undefined): Challenge | null {
+  const check = botCheck();
+  return check && !botToken ? { status: "challenge", ...check } : null;
+}
+
+export const requestMagicLink = defineAction<z.infer<typeof signInInput>, { status: "sent" } | Challenge>({
   name: "profiles.requestMagicLink",
   access: "public",
   input: signInInput,
-  rateLimit: rateLimitRules.magicLinkPerEmail,
-  handler: async ({ email, next }) => {
+  rateLimit: rateLimitRules.magicLinkPerIp,
+  inputLimit: { rule: rateLimitRules.magicLinkPerEmail, key: ({ email }) => email },
+  handler: async ({ email, next, botToken }) => {
+    const challenge = unanswered(botToken);
+    if (challenge) return ok(challenge);
+
     try {
-      await signInWithEmail(email, safeNextPath(next));
+      await signInWithEmail(email, safeNextPath(next), botToken);
     } catch (error) {
       if (error instanceof AuthError && error.code === "RATE_LIMITED") {
         return failWithDefault("RATE_LIMITED");
@@ -55,7 +69,7 @@ export const requestMagicLink = defineAction({
       // endpoint cannot be used to discover which addresses have accounts.
     }
 
-    return ok({ sent: true } as const);
+    return ok({ status: "sent" });
   },
 });
 
@@ -88,15 +102,19 @@ export const signOut = defineAction({
  * Creates the account a visitor's first action is attributed to.
  * Called by features before their first write, never on page view.
  */
-export const ensureGuest = defineAction({
+export const ensureGuest = defineAction<z.infer<typeof ensureGuestInput>, { status: "ready" } | Challenge>({
   name: "profiles.ensureGuest",
   access: "public",
-  input: z.object({}).strict(),
+  input: ensureGuestInput,
   rateLimit: rateLimitRules.guestSignInPerIp,
-  handler: async () => {
+  handler: async ({ botToken }, { viewer }) => {
+    if (viewer) return ok({ status: "ready" });
+    const challenge = unanswered(botToken);
+    if (challenge) return ok(challenge);
+
     try {
-      const viewer = await ensureGuestSession();
-      return ok({ userId: viewer.userId, isGuest: viewer.isGuest });
+      await ensureGuestSession(botToken);
+      return ok({ status: "ready" });
     } catch {
       return fail("UNAVAILABLE", "We could not start a session. Please try again.");
     }
@@ -107,17 +125,20 @@ export const ensureGuest = defineAction({
  * Turns the guest account the visitor is already using into a registered
  * one. Nothing moves, so nothing can be lost.
  */
-type UpgradeResult = { status: "existing_account" | "confirmation_sent" };
+type UpgradeResult = { status: "existing_account" | "confirmation_sent" } | Challenge;
 
-export const upgradeGuest = defineAction<{ email: string }, UpgradeResult>({
+export const upgradeGuest = defineAction<z.infer<typeof upgradeGuestInput>, UpgradeResult>({
   name: "profiles.upgradeGuest",
   access: "viewer",
   input: upgradeGuestInput,
   rateLimit: rateLimitRules.magicLinkPerEmail,
-  handler: async ({ email }, context) => {
+  handler: async ({ email, botToken }, context) => {
     if (!context.viewer?.isGuest) {
       return fail("FORBIDDEN", "This account is already registered.");
     }
+
+    const challenge = unanswered(botToken);
+    if (challenge) return ok(challenge);
 
     try {
       const outcome = await upgradeGuestSession(email);
@@ -126,7 +147,7 @@ export const upgradeGuest = defineAction<{ email: string }, UpgradeResult>({
         // The address belongs to an existing account. We do not force the
         // two together: the person signs in to the account they already
         // have, and the collision is recorded when they arrive.
-        await signInWithEmail(email, "/you?merge=pending");
+        await signInWithEmail(email, "/you?merge=pending", botToken);
         return ok({ status: "existing_account" });
       }
 

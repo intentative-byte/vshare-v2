@@ -63,12 +63,12 @@ export const getViewer = cache(async function getViewer(): Promise<Viewer | null
 });
 
 /** Sends a magic link. The caller must not reveal whether the address is known. */
-export async function signInWithEmail(email: string, nextPath: string): Promise<void> {
+export async function signInWithEmail(email: string, nextPath: string, botToken?: string): Promise<void> {
   const supabase = await createRequestClient();
 
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: redirectUrl(nextPath) },
+    options: { emailRedirectTo: redirectUrl(nextPath), captchaToken: botToken },
   });
 
   if (error) {
@@ -112,7 +112,7 @@ export async function signInWithProvider(
  * view, so browsing creates nothing. From then on the guest is an ordinary
  * account to every policy: one code path, one set of rules.
  */
-export async function ensureGuest(): Promise<Viewer> {
+export async function ensureGuest(botToken?: string): Promise<Viewer> {
   const existing = await getViewer();
 
   if (existing) {
@@ -120,7 +120,7 @@ export async function ensureGuest(): Promise<Viewer> {
   }
 
   const supabase = await createRequestClient();
-  const { data, error } = await supabase.auth.signInAnonymously();
+  const { data, error } = await supabase.auth.signInAnonymously({ options: { captchaToken: botToken } });
 
   if (error || !data.user) {
     logger.warn({ event: "auth_guest_failed", code: error?.code ?? "unknown" });

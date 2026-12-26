@@ -22,11 +22,11 @@ export type AuthProvider = {
   /** The current viewer, verified server-side, or null when signed out. */
   getViewer(): Promise<Viewer | null>;
   /** Sends a magic link. Returns the same result whether or not the address is known. */
-  signInWithEmail(email: string, nextPath: string): Promise<void>;
+  signInWithEmail(email: string, nextPath: string, botToken?: string): Promise<void>;
   /** Starts an OAuth flow and returns the provider URL to redirect to. */
   signInWithProvider(provider: "google", nextPath: string): Promise<{ url: string }>;
   /** Creates an anonymous account for a visitor who is about to write something. */
-  ensureGuest(): Promise<Viewer>;
+  ensureGuest(botToken?: string): Promise<Viewer>;
   /** Links a verified identity to the current guest account, keeping its data. */
   upgradeGuest(): Promise<Viewer>;
   signOut(options?: { everywhere?: boolean }): Promise<void>;

@@ -46,7 +46,7 @@ test.describe("first learning win", () => {
 
     await page.goto("/you");
 
-    await expect(page.getByText("Resources completed")).toBeVisible();
+    await expect(page.getByText("Resources completed", { exact: true })).toBeVisible();
     await expect(page.getByText("Opening something does not count")).toBeVisible();
   });
 
@@ -54,6 +54,7 @@ test.describe("first learning win", () => {
     await page.goto("/start/budgeting");
     await page.getByRole("button", { name: "Got it" }).click();
     await page.getByRole("button", { name: "Save this for later" }).click();
+    await expect(page.getByText("Saved to your library.")).toBeVisible();
 
     await page.goto("/saved");
 
@@ -63,6 +64,12 @@ test.describe("first learning win", () => {
   });
 
   test("the path tab names a next step and the rule behind it", async ({ page }) => {
+    // Viewing a page never creates an account, so there is no path until
+    // something has been done.
+    await page.goto("/start/budgeting");
+    await page.getByRole("button", { name: "Got it" }).click();
+    await expect(page.getByText("Your first win")).toBeVisible();
+
     await page.goto("/path");
 
     await expect(page.getByText("Next best")).toBeVisible();

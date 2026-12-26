@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { withBotCheck } from "@/components/account/bot-check";
 import { requestMagicLink, upgradeGuest } from "@/modules/profiles";
 
 type SignInFormProps = {
@@ -31,9 +32,9 @@ export function SignInForm({ next, isGuest, initialError }: SignInFormProps) {
     setFieldError(undefined);
 
     startTransition(async () => {
-      const result = isGuest
-        ? await upgradeGuest({ email })
-        : await requestMagicLink({ email, next });
+      const result = await withBotCheck<{ status: string }>((botToken) =>
+        isGuest ? upgradeGuest({ email, botToken }) : requestMagicLink({ email, next, botToken }),
+      );
 
       if (!result.ok) {
         setFieldError(result.error.fields?.email);

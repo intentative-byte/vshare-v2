@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { defineAction, setViewerResolver } from "@/platform/action";
+import { defineAction, setLimitContext, setViewerResolver } from "@/platform/action";
 import { MemoryRateLimitStore } from "@/platform/rate-limit";
 import { ok } from "@/platform/result";
 import type { Viewer } from "@/platform/auth/types";
@@ -16,10 +16,14 @@ function signedInAs(viewer: Viewer | null) {
   setViewerResolver(async () => viewer);
 }
 
+let client = "client-a";
+
 const input = z.object({ value: z.string().min(2) }).strict();
 
 beforeEach(() => {
   store.clear();
+  client = "client-a";
+  setLimitContext({ clientRef: async () => client, store, nowMs: () => 1_700_000_000_000 });
   signedInAs(null);
   vi.restoreAllMocks();
   vi.spyOn(console, "log").mockImplementation(() => {});
@@ -154,13 +158,10 @@ describe("rate limiting", () => {
       handler: async () => ok("done"),
     });
 
-    const hint = { clientRef: "client-a" };
-    const dependencies = { rateLimitStore: store, nowMs: 1_700_000_000_000 };
+    expect((await run({ value: "hi" })).ok).toBe(true);
+    expect((await run({ value: "hi" })).ok).toBe(true);
 
-    expect((await run({ value: "hi" }, hint, dependencies)).ok).toBe(true);
-    expect((await run({ value: "hi" }, hint, dependencies)).ok).toBe(true);
-
-    const refused = await run({ value: "hi" }, hint, dependencies);
+    const refused = await run({ value: "hi" });
 
     expect(refused.ok).toBe(false);
 
@@ -168,6 +169,38 @@ describe("rate limiting", () => {
       expect(refused.error.code).toBe("RATE_LIMITED");
       expect(refused.error.retryAfterSeconds).toBeGreaterThan(0);
     }
+
+    // One visitor running out must not lock out the next.
+    client = "client-b";
+    expect((await run({ value: "hi" })).ok).toBe(true);
+  });
+
+  it("cannot be escaped by arguments a caller adds", async () => {
+    const run = defineAction({
+      name: "test.forged",
+      access: "public",
+      input,
+      rateLimit: { limit: 1, windowSeconds: 60 },
+      handler: async () => ok("done"),
+    }) as (...args: unknown[]) => Promise<{ ok: boolean }>;
+
+    expect((await run({ value: "hi" })).ok).toBe(true);
+    expect((await run({ value: "hi" }, { clientRef: "someone-else" }, { nowMs: 1, rateLimitStore: null })).ok).toBe(false);
+  });
+
+  it("can also limit something named in the input, whoever asks", async () => {
+    const run = defineAction({
+      name: "test.input",
+      access: "public",
+      input,
+      inputLimit: { rule: { limit: 1, windowSeconds: 60 }, key: ({ value }) => value },
+      handler: async () => ok("done"),
+    });
+
+    expect((await run({ value: "same" })).ok).toBe(true);
+    client = "client-b";
+    expect((await run({ value: "same" })).ok).toBe(false);
+    expect((await run({ value: "other" })).ok).toBe(true);
   });
 });
 

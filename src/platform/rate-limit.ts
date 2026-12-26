@@ -100,7 +100,8 @@ export async function checkRateLimit(
 export const rateLimitRules = {
   magicLinkPerEmail: { limit: 3, windowSeconds: 15 * 60 },
   magicLinkPerIp: { limit: 10, windowSeconds: 60 * 60 },
-  guestSignInPerIp: { limit: 10, windowSeconds: 60 * 60 },
+  // A school or library shares one address, so this is not a per-person number.
+  guestSignInPerIp: { limit: 30, windowSeconds: 60 * 60 },
   interactionPerUser: { limit: 120, windowSeconds: 60 * 60 },
   submissionPerUser: { limit: 5, windowSeconds: 24 * 60 * 60 },
   reportPerUser: { limit: 10, windowSeconds: 24 * 60 * 60 },

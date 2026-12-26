@@ -7,6 +7,7 @@ import { Card, CardBody, CardTitle } from "@/components/ui/card";
 import { HighImpactNotice } from "@/components/catalogue/high-impact-notice";
 import { endFeedSession, recordImpressions, whyThis, type FeedSession } from "@/modules/feed";
 import { SessionReview } from "./session-review";
+import { asGuest } from "@/components/account/bot-check";
 import { setInteraction, type InteractionState } from "@/modules/progress";
 
 /**
@@ -40,6 +41,7 @@ export function ValueSession({ session, onRestart }: ValueSessionProps) {
   const [reasons, setReasons] = useState<string[] | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
   const card = session.cards[index];
   // Strict indexing: no card means the session is over, whether we ran off
@@ -81,7 +83,9 @@ export function ValueSession({ session, onRestart }: ValueSessionProps) {
 
       setBusy(true);
 
-      const result = await setInteraction({ contentId: card.id, kind, value });
+      const result = await asGuest(() => setInteraction({ contentId: card.id, kind, value }));
+
+      setProblem(result.ok ? null : result.error.message);
 
       if (result.ok) {
         setStates((current) => ({ ...current, [card.id]: result.data }));
@@ -94,6 +98,7 @@ export function ValueSession({ session, onRestart }: ValueSessionProps) {
 
   function advance() {
     setReasons(null);
+    setProblem(null);
     setIndex((current) => current + 1);
   }
 
@@ -113,6 +118,11 @@ export function ValueSession({ session, onRestart }: ValueSessionProps) {
   }
 
   if (isFinished) {
+    // A visitor who arrived with no account has no session record, so their
+    // summary is counted from what they did on this page.
+    const count = (what: "completed" | "saved") => session.cards.filter((c) => states[c.id]?.[what]).length;
+    const minutesCompleted = session.cards.reduce((sum, c) => sum + (states[c.id]?.completed ? c.estimatedMinutes : 0), 0);
+
     return (
       <Card emphasis>
         <p className="text-sm font-semibold tracking-wide text-gold uppercase">Session complete</p>
@@ -121,9 +131,9 @@ export function ValueSession({ session, onRestart }: ValueSessionProps) {
         <dl className="tabular mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
             ["Explored", summary?.explored ?? session.cards.length],
-            ["Completed", summary?.completed ?? 0],
-            ["Saved", summary?.saved ?? 0],
-            ["Minutes", summary?.minutes ?? 0],
+            ["Completed", summary?.completed ?? count("completed")],
+            ["Saved", summary?.saved ?? count("saved")],
+            ["Minutes", summary?.minutes ?? minutesCompleted],
           ].map(([label, value]) => (
             <div key={label as string}>
               <dt className="text-xs font-semibold tracking-wide text-silver-dim uppercase">
@@ -288,6 +298,10 @@ export function ValueSession({ session, onRestart }: ValueSessionProps) {
           ) : null}
         </div>
       </article>
+
+      <p role="alert" className="mt-3 text-sm text-danger">
+        {problem}
+      </p>
 
       <div className="mt-5 flex items-center justify-between">
         <Link href="/explore" className="text-sm font-semibold text-silver-dim hover:text-white">

@@ -3,6 +3,7 @@ import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { getEnv, isDatabaseConfigured } from "@/platform/env";
 import { logger, newRequestId } from "@/platform/logger";
+import { clientRefFrom } from "@/platform/client-ref";
 import { checkRateLimit, rateLimitRules } from "@/platform/rate-limit";
 import { defaultMessages, fail, failWithDefault, ok, type ErrorCode, type Result } from "@/platform/result";
 import { openObject, putObject, readObject, removeObjects } from "@/platform/storage";
@@ -68,7 +69,7 @@ async function producerRequest<T>(
     if (!isDatabaseConfigured()) return respond(failWithDefault("UNAVAILABLE"), requestId);
 
     const token = /^Bearer (vsi_[0-9a-f]{64})$/.exec(request.headers.get("authorization") ?? "")?.[1];
-    const client = sha256(request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "direct");
+    const client = clientRefFrom(request.headers.get("x-forwarded-for"), getEnv().TRUSTED_PROXY_HOPS);
     for (const [bucket, subject, rule] of [
       ["intake.client", client, rateLimitRules.intakePerClient],
       ["intake.credential", token ? sha256(token) : client, rateLimitRules.intakePerCredential],

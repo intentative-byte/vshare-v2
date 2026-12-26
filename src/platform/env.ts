@@ -48,6 +48,11 @@ const schema = z.object({
   MEDIA_BUCKET: z.string().regex(/^[a-z0-9-]{3,60}$/).default("vshares-originals"),
   /** Lets the scheduler run the checking job and the publisher. Unset: the endpoint does not exist. */
   INTAKE_WORKER_SECRET: z.string().min(32).optional(),
+  /** Proxies of ours in front of the app, so a visitor cannot choose their own address. */
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(1).max(5).default(1),
+  /** A check for people when a guest account or sign-in link is asked for. Off until a provider is chosen. */
+  BOT_PROTECTION: z.enum(["off", "turnstile", "hcaptcha"]).default("off"),
+  BOT_PROTECTION_SITE_KEY: z.string().min(10).max(200).optional(),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -82,6 +87,10 @@ export function parseEnv(source: EnvSource): Env {
     throw new Error(
       `Invalid environment configuration. Fix these variables (see .env.example):\n${details}`,
     );
+  }
+
+  if (result.data.BOT_PROTECTION !== "off" && !result.data.BOT_PROTECTION_SITE_KEY) {
+    throw new Error("BOT_PROTECTION is on but BOT_PROTECTION_SITE_KEY is missing.");
   }
 
   return result.data;

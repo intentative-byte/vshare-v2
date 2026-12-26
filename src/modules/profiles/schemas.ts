@@ -32,10 +32,16 @@ export const updateProfileInput = z
 
 export type UpdateProfileInput = z.infer<typeof updateProfileInput>;
 
+/** What the bot check hands back. Opaque here: the auth service verifies it. */
+export const botTokenSchema = z.string().min(1).max(4096);
+
+export const ensureGuestInput = z.object({ botToken: botTokenSchema.optional() }).strict();
+
 export const signInInput = z
   .object({
     email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(254),
     next: z.string().optional(),
+    botToken: botTokenSchema.optional(),
   })
   .strict();
 
@@ -49,5 +55,8 @@ export const providerSignInInput = z
 export const signOutInput = z.object({ everywhere: z.boolean().optional() }).strict();
 
 export const upgradeGuestInput = z
-  .object({ email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(254) })
+  .object({
+    email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(254),
+    botToken: botTokenSchema.optional(),
+  })
   .strict();

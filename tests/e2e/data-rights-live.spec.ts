@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { localEnv, signInAs, TEST_IDENTITIES } from "./support/local-supabase";
 import { enforceReadOnly, requireLive, requireLiveWrites } from "./support/live";
 
 /**
@@ -15,9 +16,13 @@ test.describe("submissions and data rights (writes)", () => {
   requireLiveWrites(test);
 
   test("a submission reaches the queue and says it is not published", async ({ page }) => {
+    // Submitting needs a registered account; a guest is refused by design.
+    const local = localEnv();
+    test.skip(!local, "needs a stack where a labelled test account can sign in");
+    await signInAs(page, local!, TEST_IDENTITIES.ordinary);
     await page.goto("/you/submit");
 
-    await page.getByLabel("Link to the resource").fill("https://example.com/a-new-resource");
+    await page.getByLabel("Link to the resource").fill(`https://example.com/a-new-resource-${Date.now()}-${Math.floor(Math.random() * 1e6)}`);
     await page.getByLabel("Who published it").fill("Example Publisher");
     await page.getByLabel("Title").fill("Something genuinely useful to read");
     await page
@@ -33,6 +38,11 @@ test.describe("submissions and data rights (writes)", () => {
   });
 
   test("the export downloads a documented file", async ({ page }) => {
+    // There is something to export once the visitor has done something.
+    await page.goto("/start/budgeting");
+    await page.getByRole("button", { name: "Got it" }).click();
+    await expect(page.getByText("Your first win")).toBeVisible();
+
     await page.goto("/you/data");
 
     const [download] = await Promise.all([

@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { botCheck, botCheckOrigins } from "@/platform/auth/bot-protection";
 import { refreshSessionCookies } from "@/platform/auth/session";
 
 /**
@@ -15,6 +16,8 @@ import { refreshSessionCookies } from "@/platform/auth/session";
  */
 
 function contentSecurityPolicy(nonce: string, isDevelopment: boolean): string {
+  // Empty unless the owner has switched a bot check on.
+  const check = botCheckOrigins(botCheck()).map((origin) => ` ${origin}`).join("");
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${isDevelopment ? "'unsafe-eval'" : ""}`.trim(),
@@ -23,7 +26,8 @@ function contentSecurityPolicy(nonce: string, isDevelopment: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self'${check}`,
+    `frame-src 'self'${check}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

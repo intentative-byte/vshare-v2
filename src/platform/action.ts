@@ -1,6 +1,7 @@
 import type { ZodType } from "zod";
 import { failWithDefault, ok, type ErrorCode, type Result } from "@/platform/result";
 import { logger, newRequestId, userRef } from "@/platform/logger";
+import { currentClientRef } from "@/platform/client-ref";
 import { checkRateLimit, type RateLimitRule, type RateLimitStore } from "@/platform/rate-limit";
 import type { Role, Viewer } from "@/platform/auth/types";
 
@@ -28,7 +29,10 @@ export type ActionDefinition<Input, Output> = {
   name: string;
   access: Access;
   input: ZodType<Input>;
+  /** Per account, or per network address for a signed-out caller. */
   rateLimit?: RateLimitRule;
+  /** A second limit on something in the input, such as an address being emailed. */
+  inputLimit?: { rule: RateLimitRule; key: (input: Input) => string };
   handler: (input: Input, context: ActionContext) => Promise<Result<Output>>;
 };
 
@@ -53,16 +57,18 @@ export function setViewerResolver(resolver: ViewerResolver): void {
   resolveViewer = resolver;
 }
 
-/** Identifies the caller for rate limiting: the account, else the client hint. */
-export type CallerHint = {
-  /** Hashed network identifier for unauthenticated callers. */
-  clientRef?: string;
-};
+/**
+ * What rate limiting depends on. Set here and only here: an action is called
+ * over the network, so every argument it accepts is the caller's to choose,
+ * and a caller who chose the clock or their own identity would have no limit.
+ */
+type LimitContext = { clientRef: () => Promise<string>; store?: RateLimitStore; nowMs?: () => number };
 
-export type ActionDependencies = {
-  rateLimitStore?: RateLimitStore;
-  nowMs?: number;
-};
+let limits: LimitContext = { clientRef: currentClientRef };
+
+export function setLimitContext(context: LimitContext): void {
+  limits = context;
+}
 
 function meetsAccess(access: Access, viewer: Viewer | null): ErrorCode | null {
   if (access === "public") {
@@ -89,25 +95,20 @@ function meetsAccess(access: Access, viewer: Viewer | null): ErrorCode | null {
 }
 
 export function defineAction<Input, Output>(definition: ActionDefinition<Input, Output>) {
-  return async function run(
-    rawInput: unknown,
-    hint: CallerHint = {},
-    dependencies: ActionDependencies = {},
-  ): Promise<Result<Output>> {
+  return async function run(rawInput: unknown): Promise<Result<Output>> {
     const requestId = newRequestId();
     const startedAt = Date.now();
     const base = { event: "action", route: definition.name, requestId };
 
     try {
       const viewer = await resolveViewer();
-      const subject = viewer?.userId ?? hint.clientRef ?? "anonymous";
+      const check = (bucket: string, subject: string, rule: RateLimitRule) =>
+        checkRateLimit(bucket, subject, rule, { store: limits.store, nowMs: limits.nowMs?.() });
 
       // 1. Rate limit.
       if (definition.rateLimit) {
-        const decision = await checkRateLimit(definition.name, subject, definition.rateLimit, {
-          store: dependencies.rateLimitStore,
-          nowMs: dependencies.nowMs,
-        });
+        const subject = viewer?.userId ?? (await limits.clientRef());
+        const decision = await check(definition.name, subject, definition.rateLimit);
 
         if (!decision.allowed) {
           logger.warn({ ...base, outcome: "rate_limited" });
@@ -137,6 +138,16 @@ export function defineAction<Input, Output>(definition: ActionDefinition<Input, 
 
         logger.info({ ...base, outcome: "invalid" });
         return failWithDefault("VALIDATION", { fields });
+      }
+
+      if (definition.inputLimit) {
+        const { rule, key } = definition.inputLimit;
+        const decision = await check(`${definition.name}.input`, key(parsed.data), rule);
+
+        if (!decision.allowed) {
+          logger.warn({ ...base, outcome: "rate_limited" });
+          return failWithDefault("RATE_LIMITED", { retryAfterSeconds: decision.retryAfterSeconds });
+        }
       }
 
       // 5. Execute.

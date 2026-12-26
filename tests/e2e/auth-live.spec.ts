@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { asService, localEnv } from "./support/local-supabase";
 import { enforceReadOnly, requireLive, requireLiveWrites } from "./support/live";
 
 /**
@@ -17,16 +18,23 @@ test.describe("sign-in: requesting a magic link (writes)", () => {
   test("the form accepts an address and reports that a link was sent", async ({ page }) => {
     await page.goto("/sign-in");
 
-    await page.getByLabel("Email address").fill("new-person@example.com");
+    // A fresh address each run: one address may only be written to three times in fifteen minutes.
+    const email = `new-person-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+    await page.getByLabel("Email address").fill(email);
     await page.getByRole("button", { name: /Email me a link/ }).click();
 
-    await expect(page.getByRole("status")).toContainText(/Check new-person@example.com/);
+    await expect(page.getByRole("status")).toContainText(`Check ${email}`);
   });
 
   test("an unknown and a known address are answered identically", async ({ page }) => {
     const answers: string[] = [];
+    const run = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+    const known = `known-${run}@example.com`;
+    const local = localEnv();
+    test.skip(!local, "needs a stack where a known address can be created first");
+    await asService(local!, "/auth/v1/admin/users", { method: "POST", body: { email: known, email_confirm: true } });
 
-    for (const email of ["definitely-unknown@example.com", "known@example.com"]) {
+    for (const email of [`unknown-${run}@example.com`, known]) {
       await page.goto("/sign-in");
       await page.getByLabel("Email address").fill(email);
       await page.getByRole("button", { name: /Email me a link/ }).click();
