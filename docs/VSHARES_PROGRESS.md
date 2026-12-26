@@ -48,6 +48,11 @@ rights; advice on the Children's Code before inviting under-18s.
 
 ## Log
 
+### 2026-12-26 — Ancient engineering drafts
+
+- Three cards and two quizzes drafted and imported locally as drafts (D-151, D-152). Not
+  approved, published or sent to the hosted project.
+
 ### 2026-12-26 — Operation Originals IV, staging readiness
 
 - `fb535cb` and `fbd940f` backed up by a normal push, after a clean scan.

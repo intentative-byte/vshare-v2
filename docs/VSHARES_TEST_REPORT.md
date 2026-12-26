@@ -922,6 +922,12 @@ Production build, on throwaway local stacks, through the staging password unless
 | Outside check with a 50 MB upload, held to 0.5 CPU and 512 MB | 30 of 30; memory peaked at 256 MB |
 | Types, lint, hygiene, build; `npm audit --omit=dev` | passed; 0 |
 
+**Ancient engineering drafts, added after the table above.** Unit tests now 491 passed. The
+journey passed 5 of 5 on these cards and again on the staging fixtures; the ten existing
+drafts were identical before and after. A test reviewer approved them in a throwaway copy
+only: that is not an editorial approval. The full browser suites were not repeated, because
+no application code changed.
+
 **What the rehearsals caught, now fixed.** A plain restore of Supabase's own backup opened
 server-only functions to visitors and lost two triggers. The first fixture loader made an
 account that stopped the sign-in service listing its users. The subjects could not be

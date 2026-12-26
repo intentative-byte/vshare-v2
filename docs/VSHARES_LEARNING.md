@@ -156,3 +156,21 @@ two quizzes, six understanding and four "use it" questions. Taken twice, three o
 apart, it gives 5 of 6, 9 of 10, 3 of 4 and one of two quizzes improved, so
 33.3 + 27 + 15 + 5 = **80**. `tests/e2e/engineering-path.spec.ts` proves it in the browser,
 with the days simulated. On staging they have to pass.
+
+## Ancient engineering drafts
+
+`content/drafts/ancient-engineering.json`: three cards, two quizzes (six understanding, four
+"use it" questions), three explanations and 26 quotations checked word for word. All are
+AI-assisted drafts awaiting an independent reviewer.
+
+- The owner's own card text was not supplied. The screw and aqueduct cards follow the owner's
+  corrections; the third, on lifting machines, is a stand-in for whatever the third card was.
+- The ship account says one man pumped the hold with an "engine" devised by Archimedes. It
+  does not say "screw", so the card does not either.
+- Subject and topic IDs are made separately in each database, so the importer looks them up by
+  name and refuses a topic that is not in Engineering.
+- Rights for each translation are listed in the file.
+
+```bash
+node scripts/import-card-drafts.mjs content/drafts/ancient-engineering.json --verify-sources
+```
