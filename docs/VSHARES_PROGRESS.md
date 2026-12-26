@@ -47,6 +47,17 @@ rights; advice on the Children's Code before inviting under-18s.
 
 ## Log
 
+### 2026-12-26 — Operation Originals III, release gate
+
+- Closed the ordinary-card bypass, and the same gap in quizzes, explanations, age labels
+  and embedded media (migration 19, test 370, D-143 to D-146).
+- Added browser checks for all 19 subjects, all five Value Levels and publishing only
+  after review.
+- Wrote the staging and pilot plan in `VSHARES_RELEASE_PLAN.md` §0.
+- **Blocked:** Genesis 02 and 06 were not supplied, so nothing was imported.
+- Corrected: the intake document said the repository has a Render blueprint. It was
+  removed on 2026-11-14 (D-033).
+
 ### 2026-12-26 — Operation Originals II
 
 Four earlier commits checked and pushed; later work is local commits. Details:

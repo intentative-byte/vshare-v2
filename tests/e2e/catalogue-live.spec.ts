@@ -36,7 +36,7 @@ test.describe("catalogue with a database", () => {
   });
 
   test("all five Value Levels can be chosen", async ({ page }) => {
-    for (const level of ["Discover", "Explore", "Build", "Launch", "Master"]) {
+    for (const level of ["Discover", "Explore", "Grow", "Apply", "Master"]) {
       await page.goto("/explore/personal-finance");
       await page.getByRole("main").getByRole("link", { name: new RegExp(`^${level}`) }).click();
       await expect(page).toHaveURL(new RegExp(`${level.toLowerCase()}`));

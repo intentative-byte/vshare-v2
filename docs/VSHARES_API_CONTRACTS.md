@@ -52,7 +52,7 @@ type ErrorCode =
 | `checkAnswer` | P | Marks one practice answer; stores nothing |
 | `startAttempt`, `answerQuestion`, `finishAttempt` | Registered account | A kept attempt; each safe to repeat |
 | `undoAdaptation`, `resetLearning` | Registered account | Own evidence only |
-| `saveQuizDraft`, `approveQuiz`, `retireQuiz`, `setValueLevel`, `addExplanation`, `approveExplanation` | M | Authors cannot approve their own |
+| `saveQuizDraft`, `approveQuiz`, `retireQuiz`, `setValueLevel`, `addExplanation`, `approveExplanation` | M | Authors cannot approve their own. `approve…` returns `false` when a high-impact card still needs a second approver |
 | `draftWithModel` | M | Refused while the provider is off |
 
 ### `profiles`

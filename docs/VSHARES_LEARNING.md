@@ -42,7 +42,7 @@ launch decision, not something the code settles.
   Reflection has no right answer: it is never marked, sent or stored.
 - Every factual question needs an answer, an explanation, a source link and the
   passage relied on. A quiz version cannot be edited, only replaced, and its
-  author cannot approve it. Example: `docs/learning/quiz.example.json`.
+  author cannot approve it, and a high-impact card needs two approvers. Example: `docs/learning/quiz.example.json`.
 - Answers never reach the browser before the learner has answered.
 - **Practise** keeps nothing. **Start and keep my result** needs an account.
 - One answer per question per attempt. A repeated press or request returns the

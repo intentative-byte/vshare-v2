@@ -217,8 +217,16 @@ approves it.**
 | Runaway AI cost | Worst case reserved first; daily limit in the database; off by default | Test 360 |
 | Approval outliving its source | Link and version change together | Test 325 |
 
-**Open:** `moderate_content('approve')` for an ordinary card still does not consult the
-editorial ledger, and a new version of a published ordinary card is live at once.
-Both predate this work. Originals are not affected. **Decide before ordinary cards
-are published.** Also open: advice on the ICO Children's Code
-(`VSHARES_LEARNING.md` §2).
+| Publishing something nobody independent has read | One database trigger covers every card, function and server key: approvals of the exact version, two if high impact, no open objection | Test 370 |
+| Changing a card after approval | New words, a new source or a rise to high impact take it out of public | Test 370 |
+| One reviewer releasing a high-impact quiz or explanation | Two different approvers, recorded in `learning_approvals` | Test 370 |
+| Embedded third-party media | Cannot be published at all until it has a review of its own | Test 270 |
+
+**Closed 2026-12-26:** publishing an ordinary card without the editorial ledger, and a new
+version of a published card going live at once.
+
+**Limit:** the database can tell two accounts apart, not two people. Each reviewer needs
+their own account, and nobody may hold two. A holder of the database owner's password can
+still disable any trigger; that password stays with the owner.
+
+**Open:** advice on the ICO Children's Code (`VSHARES_LEARNING.md` §2).

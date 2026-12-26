@@ -156,6 +156,9 @@ A view over `analytics_daily` for the activation question. Added in M5, supersed
 Append-only: `id` bigint; `actor_id` (**set null** on deletion — the earlier draft said "kept as opaque ID", which is not what the schema does); `action`; `target_type`; `target_id`; `diff` jsonb; `created_at`. Staff select; server-only insert; update and delete revoked and guarded by trigger, which permits exactly one change: the actor moving to null.
 
 ### Added 2026-12-26
+
+`learning_approvals`: who approved which exact quiz version or explanation. Staff read;
+written only by the approve functions; one row per reviewer and item.
 Every table has row-level security, and a test proving two people cannot reach each other's rows where it holds personal data.
 - **Originals:** producers, credentials (hash only), batches, submissions, files, media, release approvals, release controls. Test 330.
 - **Levels:** `content_value_levels`, `level_explanations`, per card version. Test 340.

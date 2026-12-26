@@ -3,6 +3,103 @@
 - Version: 0.1 (plan; nothing is deployed) · Date: 2026-11-14
 - No deployment, paid service or production operation happens without explicit owner authorisation.
 
+## 0. Current plan, 2026-12-26
+
+Replaces sections 2, 4, 4a and 7 below. **Nothing here has been done.** Each stage needs
+its own approval.
+
+### Stage A: staging
+
+Uses the existing hosted project, which has ten drafts and no real users.
+
+| Step | Do | Undo |
+|---|---|---|
+| 1 | Back up, then apply migrations 12 to 19: `VSHARES_HOSTED_MIGRATION_PLAN.md` | Restore the backup into a new project |
+| 2 | Create one Render web service, Frankfurt, 1 CPU and 2 GB, from an exact commit. Automatic deploys **off** | Delete the service |
+| 3 | Enter the settings below in Render, never in chat or the repository | Remove them |
+| 4 | Add the staging address to the sign-in redirect list in Supabase | Remove it |
+| 5 | Check `/api/health`, then `/api/ready`, then the smoke test | Suspend the service |
+| 6 | Add the once-a-minute job that calls `/api/internal/originals` | Delete the job |
+
+Render settings: Node 22; build `npm ci && npm run build`; start `npm run start`;
+health check `/api/health`; one instance.
+
+| Setting | Value | Secret |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | The staging address. Needed at build time, so rebuild after changing it | |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | From the project. Also build-time | |
+| `SUPABASE_SERVICE_ROLE_KEY` | From the project | **Yes** |
+| `INTAKE_WORKER_SECRET` | 32 or more random characters | **Yes** |
+| `MEDIA_BUCKET` | `vshares-originals` | |
+| `TRUSTED_PROXY_HOPS` | `1`, then confirmed on staging: too high lets a visitor fake their address | |
+| `AI_PROVIDER`, `BOT_PROTECTION` | `off` | |
+
+A staging address is unlisted, **not private**: anyone who has it can open it. Drafts
+stay hidden from them.
+
+**Smoke test, on a phone.** Home, feed, one subject, sign in by email, save a card, sign
+out; a draft's address says not found; upload a 50 MB test file and delete it; play,
+seek and pause a video; export and delete a test account.
+
+### Stage B: first original
+
+`VSHARES_ORIGINALS_INTAKE.md` §5. Needs one reviewer who did not make it, or two if it
+is high impact.
+
+### Stage C: pilot
+
+A second, separate Supabase project on the Pro plan, so test data never mixes with real
+people's. Then a domain, a verified email sender, bot protection, the privacy notice, the
+DPIA and the scheduled jobs. Ten people first, then the rest.
+
+### Rolling back
+
+| Problem | Do | Loses |
+|---|---|---|
+| A bad app version | Render: Deploys, **Rollback** on the last good one. It reuses the old build and keeps the last 5 on the free workspace | Nothing |
+| A bad original | **Take down**, or **Emergency stop** at `/admin/originals` | Nothing |
+| A bad card | **Archive** | Nothing |
+| A bad migration | It rolls itself back. If found later, fix forward | Nothing |
+| Lost or damaged data | Restore the newest backup into a new project | Everything since that backup |
+
+An older version of the app is still held to the release gate, because the gate is in the
+database. It only shows a plainer error when a review is missing.
+
+### Backups
+
+Staging, on the free plan, has none: run `pg_dump` before every migration and keep the
+file off the repository. The pilot's Pro plan keeps seven daily backups; also run
+`pg_dump` weekly and before each migration. Neither covers uploaded files, so keep every
+master video and manifest. Rehearse one restore of the hosted backup before inviting anyone.
+
+### Monthly cost
+
+Prices read on 2026-12-26, before tax. Traffic: `VSHARES_ORIGINALS_INTAKE.md` §4.
+
+| | Staging | Pilot |
+|---|---|---|
+| Supabase | $0 | $25 |
+| Render web service, 1 CPU and 2 GB | $25 | $25 |
+| Render scheduled job | about $1 to $2 | about $1 to $2 |
+| Render workspace, email, Turnstile, AI | $0 | $0 |
+| **Total** | **about $27** | **about $52, plus traffic and a domain** |
+
+Running staging beside the pilot adds about $27, or nothing while it is suspended or deleted.
+
+**Not verified:** Render's request-size and timeout limits and its shortest job interval
+(not stated on its pages), and the price of a domain.
+
+### First-upload checklist
+
+- [ ] Final video, H.264, at most 50 MB, and captions that match every spoken word
+- [ ] Rights for the voice, music, images and characters, in writing
+- [ ] AI disclosure: what was generated, and with which tool
+- [ ] Each factual claim, with a source and the passage that supports it
+- [ ] The manifest, with the hash and size of each file
+- [ ] One reviewer with their own account who did not make it, or two if high impact
+- [ ] Intake on, Publisher off
+- [ ] After release: watched on a signed-out phone, with captions, to the end
+
 ## 1. Release objective
 
 Put the MVP in front of roughly 100 invited users and measure the validation targets in the master spec §B1.

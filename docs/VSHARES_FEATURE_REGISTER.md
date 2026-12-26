@@ -184,3 +184,4 @@ table of a hundred rows.
 | Optional AI drafting for staff | implemented, off; live model never called |
 | Bot protection switch | implemented, off; not tested against a live provider |
 | Replacing a draft's dead source link | implemented, tested locally |
+| Release gate on every card, quiz and explanation | implemented, tested locally |

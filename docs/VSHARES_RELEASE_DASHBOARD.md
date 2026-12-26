@@ -1,5 +1,7 @@
 # VSHARES — Release-readiness dashboard
 
+> Superseded on 2026-12-26 by `VSHARES_RELEASE_PLAN.md` §0. Kept as history.
+
 - Date: 2026-11-15 · Milestone 8 + Live Integration stage
 - **Status: NOT READY FOR PRODUCTION.** Mandatory live verification is blocked
   on a service that does not yet exist, and one release blocker (source links /

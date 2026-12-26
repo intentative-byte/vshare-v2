@@ -1,4 +1,4 @@
-# Hosted migration plan: the seven new migrations
+# Hosted migration plan: the eight new migrations
 
 **Not applied. Needs the owner's explicit approval.** Assumes the hosted project has
 migrations 1 to 11 (up to `20261120120000`) and its ten draft cards, as recorded.
@@ -12,6 +12,7 @@ migrations 1 to 11 (up to `20261120120000`) and its ten draft cards, as recorded
 | 16 | `20261226140000_growth_and_adaptation` | Learning evidence, adaptation, export of both | None |
 | 17 | `20261226150000_model_calls` | The AI budget and audit record | None |
 | 18 | `20261226160000_revise_card_source` | Replacing a draft's source link | None |
+| 19 | `20261226170000_editorial_release_gate` | No publication without independent review of the exact version | Marks a card high impact if its subject is; returns any published card without the approvals to review. The hosted project has no published cards |
 
 ## Steps
 
@@ -34,7 +35,7 @@ migrations 1 to 11 (up to `20261120120000`) and its ten draft cards, as recorded
    node scripts/apply-to-project.mjs --after=20261120120000 --dry-run
    ```
 
-5. **Apply.** One transaction: all seven or none.
+5. **Apply.** One transaction: all eight or none.
 
    ```bash
    node scripts/apply-to-project.mjs --after=20261120120000 --confirm
@@ -74,7 +75,7 @@ decision and audit records. No app is deployed, so there is no app to roll back.
 
 | Rehearsal | Result |
 |---|---|
-| Apply to a database at migration 11, with `--after` | Applied; 46 tables, all with row-level security |
+| Apply to a database at migration 11, with `--after` | Applied; 47 tables, all with row-level security |
 | Break the last migration on purpose | Whole run rolled back; schema fingerprint identical |
 | Run on an empty database, without `--after`, or a second time | Refused each time; nothing applied |
 | Ten seeded drafts through the upgrade | Every row in all 27 existing tables unchanged; old decision chains still valid |

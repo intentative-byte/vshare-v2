@@ -871,3 +871,35 @@ corrected, check unchanged).
 
 **Not tested:** anything hosted; a live bot-protection provider; a live AI model; a
 manual screen-reader pass; real phones; Genesis 02 and 06.
+
+## 2026-12-26 — Operation Originals III, release gate
+
+Production build, on a throwaway local stack.
+
+| Check | Result |
+|---|---|
+| Unit | 483 passed, 10 skipped (they call live websites) |
+| Database | 38 files, 781 assertions, 0 failed |
+| Upgrade, with simultaneous uploads and publishing | passed |
+| Review concurrency | passed |
+| Backup and restore | 9 of 9 |
+| Hosted upgrade rehearsal, eight migrations, including a forced failure | passed; 47 tables, all with row-level security |
+| Browser, no sign-in (phone and desktop) | 94 passed |
+| Browser, with sign-in (phone and desktop) | 78 passed |
+| Editorial | 11 passed |
+| Originals, real video and artwork | 14 passed |
+| Learning | 12 passed |
+| Types, lint, hygiene, build | passed |
+| `npm audit --omit=dev` | 0 |
+| Secret scan of the whole history on this branch | no leaks |
+
+**Changed on purpose.** Tests that published a card with no review now have it reviewed by
+two other accounts first. Test 330 used to assert that ordinary cards publish without one;
+it now asserts the opposite. The media test switches one trigger off, inside its own
+transaction, to check who could see published media.
+
+**Failures met.** Two of the new browser checks were wrong (a message and three level
+names). The app was right both times.
+
+**Not tested:** anything hosted; a live bot-protection provider; a live AI model; a manual
+screen-reader pass; real phones; Genesis 02 and 06.

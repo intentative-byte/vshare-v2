@@ -64,8 +64,8 @@ Prices read on 2026-12-26, before tax.
 
 - **Vercel does not fit as built.** It accepts 4.5 MB per request, or 20 MiB in a
   beta; the first video is 22.1 MB. Uploads would have to go straight to storage.
-- **A container host such as Render fits.** The repository has a blueprint. Its page
-  gave no request-size limit, so upload a 50 MB file on staging before relying on it.
+- **A container host such as Render fits.** Its pages state no
+  request-size or timeout limit, so upload a 50 MB file on staging before relying on it.
 
 | | Free trial | Pilot (recommended) |
 |---|---|---|
@@ -73,11 +73,14 @@ Prices read on 2026-12-26, before tax.
 | Render, 1 CPU and 2 GB | $25 | $25 |
 | Render workspace | Hobby $0, 5 GB traffic, then $0.15 per GB | the same |
 | Sign-in email (Resend) | $0: 3,000 a month, 100 a day | $0 |
+| Render scheduled job, once a minute | about $1 to $2 | about $1 to $2 |
 | Turnstile | $0 | $0 |
 | Anthropic | $0, off | $0, off |
-| **A month** | **about $25** | **about $50, plus video traffic and a domain** |
+| **A month** | **about $27** | **about $52, plus video traffic and a domain** |
 
-Smaller Render sizes cost less; that price was not on the page read.
+Render's next size down is $7 for half a CPU and 512 MB. The app reached 505 MB while
+every browser suite ran at once, so that size is not recommended. The scheduled job is
+$0.00016 a minute of running time with a $1 minimum; its shortest interval is not stated.
 
 **Video traffic.** One full play of a 22 MB video is counted twice: out of storage and
 out of the app. 1,000 full plays is about 22 GB, so about $2.50 on Render and nothing
