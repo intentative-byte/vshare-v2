@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createPublicClient, createRequestClient } from "@/platform/db/server";
+import { logger } from "@/platform/logger";
 import type {
   Card,
   CardSummary,
@@ -21,11 +22,11 @@ import type {
 
 const cardSelect = `
   id, slug, format, level, estimated_minutes, is_ai_assisted, is_high_impact,
-  published_at, source_url,
+  published_at, source_url, origin,
   topic:topics!content_items_primary_topic_id_fkey (
     slug, name, category:categories ( slug )
   ),
-  version:content_versions!content_items_current_version_id_fkey (
+  version:content_versions!content_items_current_version_fkey (
     title, summary, takeaways, next_step, source_name, source_author
   )
 `;
@@ -40,6 +41,7 @@ type CardRow = {
   is_high_impact: boolean;
   published_at: string | null;
   source_url: string;
+  origin: string;
   topic: { slug: string; name: string; category: { slug: string } | null } | null;
   version: {
     title: string;
@@ -76,6 +78,7 @@ function toCard(row: CardRow): Card | null {
     isAiAssisted: row.is_ai_assisted,
     isHighImpact: row.is_high_impact,
     publishedAt: row.published_at,
+    isOriginal: row.origin === "creator",
   };
 }
 
@@ -241,7 +244,7 @@ export async function listCardsForReview(status: string, limit = 50): Promise<Ca
       `id, slug, status, level, estimated_minutes, is_high_impact, is_ai_assisted,
        link_checked_at, rejection_reason, created_at,
        topic:topics!content_items_primary_topic_id_fkey ( name ),
-       version:content_versions!content_items_current_version_id_fkey ( title )`,
+       version:content_versions!content_items_current_version_fkey ( title )`,
     )
     .eq("status", status)
     .order("created_at", { ascending: true })
@@ -281,7 +284,7 @@ export async function listMySubmissions(): Promise<CardSummary[]> {
       `id, slug, status, level, estimated_minutes, is_high_impact, is_ai_assisted,
        link_checked_at, rejection_reason, created_at,
        topic:topics!content_items_primary_topic_id_fkey ( name ),
-       version:content_versions!content_items_current_version_id_fkey ( title )`,
+       version:content_versions!content_items_current_version_fkey ( title )`,
     )
     .eq("origin", "user_submitted")
     .order("created_at", { ascending: false })
@@ -558,13 +561,18 @@ export async function listEditorialReviewItems(): Promise<EditorialReviewItem[]>
     .select(
       `id, slug, status, is_high_impact, current_version_id, source_url, link_checked_at,
        topic:topics!content_items_primary_topic_id_fkey ( name ),
-       version:content_versions!content_items_current_version_id_fkey (
+       version:content_versions!content_items_current_version_fkey (
          title, summary, takeaways, next_step, source_name, source_author
        )`,
     )
     .in("status", ["draft", "pending"])
     .order("created_at", { ascending: true })
     .limit(100);
+
+  if (error) {
+    // An empty board must never be how a broken read looks in the logs.
+    logger.error({ event: "editorial_review_read_failed", code: error.code });
+  }
 
   if (error || !data) {
     return [];

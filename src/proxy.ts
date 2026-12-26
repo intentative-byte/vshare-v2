@@ -51,5 +51,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Our own media, the producer interface and the scheduled job are not pages:
+  // they set their own headers, and a proxied upload would be cut at 10 MB.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|media/|api/intake/|api/internal/).*)"],
 };

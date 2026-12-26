@@ -44,6 +44,10 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20).optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
   DEV_TOOLS_ENABLED: booleanish.optional(),
+  /** Private bucket holding our own media. */
+  MEDIA_BUCKET: z.string().regex(/^[a-z0-9-]{3,60}$/).default("vshares-originals"),
+  /** Lets the scheduler run the checking job and the publisher. Unset: the endpoint does not exist. */
+  INTAKE_WORKER_SECRET: z.string().min(32).optional(),
 });
 
 export type Env = z.infer<typeof schema>;

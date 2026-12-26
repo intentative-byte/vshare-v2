@@ -185,8 +185,8 @@ export function FirstWin({
         <Button size="lg" disabled={busy} onClick={() => void complete()}>
           Got it
         </Button>
-        <ButtonLink href={card.source.url} variant="secondary" size="lg">
-          Read the original
+        <ButtonLink href={card.isOriginal ? `/c/${card.slug}` : card.source.url} variant="secondary" size="lg">
+          {card.isOriginal ? "Open this original" : "Read the original"}
         </ButtonLink>
       </div>
 

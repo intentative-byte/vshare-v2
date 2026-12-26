@@ -110,4 +110,8 @@ export const rateLimitRules = {
   // is legitimate; it exists to bound a compromised or runaway staff account,
   // not to pace ordinary work.
   staffWritePerUser: { limit: 300, windowSeconds: 60 * 60 },
+  // Producer uploads: twenty items of three files, several times an hour.
+  intakePerCredential: { limit: 600, windowSeconds: 60 * 60 },
+  // Before a credential is recognised, so guessing is bounded too.
+  intakePerClient: { limit: 900, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, RateLimitRule>;

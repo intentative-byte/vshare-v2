@@ -10,6 +10,10 @@
 // Usage:
 //   DATABASE_URL=postgres://user@host:port/db node scripts/check-links.mjs
 //   DATABASE_URL=... node scripts/check-links.mjs --dry-run
+//   DATABASE_URL=... node scripts/check-links.mjs --slug=<one card>
+//
+// One of our own cards cites several sources. Every one of them has to answer
+// before that card counts as checked.
 //
 // Exit codes: 0 every link reachable, 1 one or more unreachable, 2 could
 // not run at all.
@@ -17,6 +21,12 @@ import { execFileSync } from "node:child_process";
 
 const databaseUrl = process.env.DATABASE_URL;
 const dryRun = process.argv.includes("--dry-run");
+const slug = process.argv.find((arg) => arg.startsWith("--slug="))?.slice(7);
+
+if (slug !== undefined && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
+  console.error("--slug must be a card's slug.");
+  process.exit(2);
+}
 
 if (!databaseUrl) {
   console.error("DATABASE_URL is not set.");
@@ -32,9 +42,17 @@ function psql(sql) {
 let rows;
 
 try {
+  // A project that has not had the originals migration yet has only the one link.
+  const originals = psql("select to_regclass('public.first_party_media') is not null") === "t";
   rows = psql(
-    `select id || E'\\t' || source_url from public.content_items
-     where status in ('draft', 'pending', 'published') order by created_at`,
+    `select c.id || E'\\t' || coalesce(
+       ${originals ? `(select string_agg(s ->> 'url', E'\\t') from public.first_party_media m,
+          jsonb_array_elements(m.disclosure -> 'sources') s
+        where m.content_version_id = c.current_version_id)` : "null"},
+       c.source_url)
+     from public.content_items c
+     where c.status in ('draft', 'pending', 'published') ${slug ? `and c.slug = '${slug}'` : ""}
+     order by c.created_at`,
   );
 } catch (error) {
   console.error("Could not read the catalogue.");
@@ -46,8 +64,8 @@ const cards = rows
   .split("\n")
   .filter(Boolean)
   .map((line) => {
-    const [id, url] = line.split("\t");
-    return { id, url };
+    const [id, ...urls] = line.split("\t");
+    return { id, urls };
   });
 
 if (cards.length === 0) {
@@ -55,11 +73,11 @@ if (cards.length === 0) {
   process.exit(0);
 }
 
-console.log(`Checking ${cards.length} source links\n`);
+console.log(`Checking the source links of ${cards.length} card${cards.length === 1 ? "" : "s"}\n`);
 
 let unreachable = 0;
 
-for (const card of cards) {
+async function answers(url) {
   let ok = false;
   let detail = "";
 
@@ -68,21 +86,19 @@ for (const card of cards) {
     // that is abandoned as soon as the status line arrives.
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15_000);
-
-    let response = await fetch(card.url, {
-      method: "HEAD",
-      redirect: "follow",
-      signal: controller.signal,
-      headers: { "user-agent": "VSHARES link checker" },
-    });
-
-    if (response.status === 405 || response.status === 403) {
-      response = await fetch(card.url, {
-        method: "GET",
+    const request = (method) =>
+      fetch(url, {
+        method,
         redirect: "follow",
         signal: controller.signal,
         headers: { "user-agent": "VSHARES link checker" },
       });
+
+    let response = await request("HEAD");
+
+    if (response.status === 405 || response.status === 403) {
+      response = await request("GET");
+      await response.body?.cancel();
     }
 
     clearTimeout(timeout);
@@ -92,11 +108,22 @@ for (const card of cards) {
     detail = error instanceof Error ? error.message.slice(0, 60) : "failed";
   }
 
+  console.log(`  ${ok ? "OK  " : "FAIL"}  ${detail.padEnd(8)}  ${url}`);
+  return ok;
+}
+
+for (const card of cards) {
+  const results = [];
+
+  for (const url of card.urls) {
+    results.push(await answers(url));
+  }
+
+  const ok = results.every(Boolean);
+
   if (!ok) {
     unreachable += 1;
   }
-
-  console.log(`  ${ok ? "OK  " : "FAIL"}  ${detail.padEnd(8)}  ${card.url}`);
 
   if (!dryRun) {
     psql(`select public.record_link_check('${card.id}'::uuid, ${ok ? "true" : "false"})`);

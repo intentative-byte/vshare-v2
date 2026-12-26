@@ -4,6 +4,7 @@ import {
   getEditorialPublicationEligible,
   getEditorialLedgerValid,
 } from "@/modules/content/server";
+import { mediaForReview } from "@/modules/originals/server";
 import { readMyProfile } from "@/modules/profiles";
 import {
   AuthenticatedEditorialWorkbench,
@@ -34,7 +35,8 @@ export default async function EditorialReviewPage() {
   };
 
   const rawItems = await listEditorialReviewItems();
-  const decisions = await listEditorialDecisions(rawItems.map((i) => i.id));
+  const ids = rawItems.map((i) => i.id);
+  const [decisions, originals] = await Promise.all([listEditorialDecisions(ids), mediaForReview(ids)]);
 
   // Per-content authoritative signals come from the database functions, never
   // from the browser. A handful of items, so the per-item calls are fine.
@@ -65,6 +67,7 @@ export default async function EditorialReviewPage() {
 
       return {
         ...item,
+        original: originals.get(item.id) ?? null,
         decisions: itemDecisions,
         publicationEligible,
         ledgerValid,

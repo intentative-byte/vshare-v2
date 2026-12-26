@@ -11,7 +11,7 @@
 // The URL must point at a database server you are happy to create and drop a
 // scratch database on. It is never a production database.
 import { execFileSync, spawnSync } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const adminUrl = process.env.DATABASE_URL;
@@ -68,6 +68,23 @@ for (const file of setupFiles) {
     process.exit(1);
   }
 }
+
+// The application joins tables by naming the relationship. A name that does not
+// exist makes the hosted API refuse the whole read, which SQL tests cannot see.
+const named = new Set();
+for (const entry of readdirSync("src", { recursive: true, encoding: "utf8" })) {
+  if (!/\.tsx?$/.test(entry)) continue;
+  for (const [, name] of readFileSync(join("src", entry), "utf8").matchAll(/!([a-z0-9_]+_fkey)\b/g)) named.add(name);
+}
+const missing = [...named].filter(
+  (name) =>
+    psql(scratchUrl, ["-tA", "-c", `select 1 from pg_constraint where contype = 'f' and conname = '${name}'`]).trim() !== "1",
+);
+if (missing.length > 0) {
+  console.error(`FAILED: the application joins on relationships that do not exist: ${missing.join(", ")}`);
+  process.exit(1);
+}
+console.log(`  checked ${named.size} relationship names used by the application`);
 
 const cases = sqlFiles("supabase/tests/cases");
 let failed = 0;

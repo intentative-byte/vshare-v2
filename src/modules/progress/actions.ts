@@ -69,7 +69,7 @@ export const listSaved = defineAction({
          content:content_items (
            slug, level, estimated_minutes,
            topic:topics!content_items_primary_topic_id_fkey ( name ),
-           version:content_versions!content_items_current_version_id_fkey ( title, summary )
+           version:content_versions!content_items_current_version_fkey ( title, summary )
          )`,
       )
       .not("saved_at", "is", null)
@@ -122,7 +122,7 @@ export const getNextBestFacts = defineAction({
         `content_id, opened_at, completed_at, saved_at,
          content:content_items (
            slug,
-           version:content_versions!content_items_current_version_id_fkey ( title )
+           version:content_versions!content_items_current_version_fkey ( title )
          )`,
       )
       .is("completed_at", null)

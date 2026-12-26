@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { createServerClient } from "@supabase/ssr";
 import type { Page } from "@playwright/test";
 
 /**
@@ -12,18 +14,24 @@ import type { Page } from "@playwright/test";
 
 export type LocalEnv = {
   supabaseUrl: string;
-  /** LOCAL service-role key — used only to mint sessions for labelled test users. */
+  /** LOCAL service-role key — used only to create labelled test users and read fixtures. */
   serviceKey: string;
+  anonKey: string;
 };
 
 /** Reads the local-stack configuration, or null when it is not available. */
 export function localEnv(): LocalEnv | null {
   const supabaseUrl = process.env.E2E_SUPABASE_URL;
   const serviceKey = process.env.E2E_SUPABASE_SERVICE_KEY;
-  if (process.env.E2E_LOCAL_SUPABASE !== "1" || !supabaseUrl || !serviceKey) {
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (process.env.E2E_LOCAL_SUPABASE !== "1" || !supabaseUrl || !serviceKey || !anonKey) {
     return null;
   }
-  return { supabaseUrl, serviceKey };
+  // These helpers create accounts and grant roles, so nothing hosted, ever.
+  if (new URL(supabaseUrl).hostname !== "127.0.0.1") {
+    throw new Error("The authenticated suites run only against a stack on 127.0.0.1.");
+  }
+  return { supabaseUrl, serviceKey, anonKey };
 }
 
 /** Explicit, labelled local test identities. Never real users, never hosted. */
@@ -33,31 +41,52 @@ export const TEST_IDENTITIES = {
   ordinary: "e2e-ordinary@vshares.local",
 } as const;
 
-/**
- * Establish a signed-in session for a labelled test identity by asking the LOCAL
- * GoTrue admin API for a magic link and following it. Does not touch the hosted
- * project and does not bypass the app: the app verifies the session itself.
- */
-export async function signInAs(page: Page, env: LocalEnv, email: string): Promise<void> {
-  const res = await fetch(`${env.supabaseUrl}/auth/v1/admin/generate_link`, {
-    method: "POST",
+/** Calls the LOCAL stack as the service, for test setup and for reading back what happened. */
+export async function asService<T>(env: LocalEnv, path: string, init: { method?: string; body?: unknown; prefer?: string } = {}): Promise<T> {
+  const res = await fetch(`${env.supabaseUrl}${path}`, {
+    method: init.method ?? "GET",
     headers: {
       apikey: env.serviceKey,
       Authorization: `Bearer ${env.serviceKey}`,
-      "Content-Type": "application/json",
+      ...(init.body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(init.prefer ? { Prefer: init.prefer } : {}),
     },
-    body: JSON.stringify({ type: "magiclink", email }),
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
   });
-  if (!res.ok) {
-    throw new Error(`generate_link failed for ${email}: ${res.status}`);
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${init.method ?? "GET"} ${path}: ${res.status} ${text.slice(0, 200)}`);
+  return (text ? JSON.parse(text) : null) as T;
+}
+
+/**
+ * Signs a labelled test identity in, creating it first if this stack is new.
+ *
+ * The session is a real one, issued by the LOCAL auth service for a password
+ * known only to this call, and stored in the cookies the app's own library
+ * writes. Nothing in the app is bypassed: it verifies the session as always.
+ */
+export async function signInAs(page: Page, env: LocalEnv, email: string, roles: Array<"admin" | "moderator"> = []): Promise<string> {
+  const password = randomUUID();
+  const { users } = await asService<{ users: Array<{ id: string; email: string }> }>(env, "/auth/v1/admin/users?per_page=200");
+  let id = users.find((user) => user.email === email)?.id;
+  if (id) {
+    await asService(env, `/auth/v1/admin/users/${id}`, { method: "PUT", body: { password } });
+  } else {
+    id = (await asService<{ id: string }>(env, "/auth/v1/admin/users", { method: "POST", body: { email, password, email_confirm: true } })).id;
   }
-  const link = (await res.json()) as { action_link?: string };
-  if (!link.action_link) {
-    throw new Error(`no action_link returned for ${email}`);
+  for (const role of roles) {
+    await asService(env, "/rest/v1/user_roles", { method: "POST", body: { user_id: id, role }, prefer: "resolution=ignore-duplicates" });
   }
-  // Following the magic link sets the session cookie via the app's callback.
-  await page.goto(link.action_link);
-  await page.waitForLoadState("networkidle");
+
+  const jar: Array<{ name: string; value: string }> = [];
+  const client = createServerClient(env.supabaseUrl, env.anonKey, {
+    cookies: { getAll: () => jar, setAll: (cookies) => void jar.push(...cookies) },
+  });
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(`could not sign in ${email}: ${error.message}`);
+  const url = new URL(process.env.E2E_PORT ? `http://127.0.0.1:${process.env.E2E_PORT}` : "http://127.0.0.1:3100");
+  await page.context().addCookies(jar.map(({ name, value }) => ({ name, value, url: url.origin })));
+  return id;
 }
 
 export async function signOut(page: Page): Promise<void> {

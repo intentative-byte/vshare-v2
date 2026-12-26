@@ -20,19 +20,23 @@ const env = localEnv();
 test.describe("authenticated editorial workbench", () => {
   test.skip(!env, "requires a local Supabase stack — see docs/VSHARES_T7_LOCAL_EDITORIAL_E2E.md");
 
+  // Each test builds on the ledger the one before it wrote.
+  test.describe.configure({ mode: "serial" });
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "mobile", "stateful: runs once, on the phone profile"));
+
   test.afterEach(async ({ page }) => {
     await signOut(page);
   });
 
   test("an administrator can open the editorial board", async ({ page }) => {
-    await signInAs(page, env!, TEST_IDENTITIES.adminA);
+    await signInAs(page, env!, TEST_IDENTITIES.adminA, ["admin", "moderator"]);
     const res = await page.goto("/admin/editorial");
     expect(res?.status()).toBe(200);
     await expect(page.getByRole("heading", { name: /editorial review/i })).toBeVisible();
   });
 
   test("a moderator can open the editorial board", async ({ page }) => {
-    await signInAs(page, env!, TEST_IDENTITIES.moderatorB);
+    await signInAs(page, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
     const res = await page.goto("/admin/editorial");
     expect(res?.status()).toBe(200);
   });
@@ -44,14 +48,14 @@ test.describe("authenticated editorial workbench", () => {
   });
 
   test("a draft shows its current immutable revision", async ({ page }) => {
-    await signInAs(page, env!, TEST_IDENTITIES.moderatorB);
+    await signInAs(page, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
     await page.goto("/admin/editorial");
     // Each item names the exact revision it binds decisions to.
     await expect(page.getByText(/revision/i).first()).toBeVisible();
   });
 
   test("a moderator records a decision and it persists in the audit ledger", async ({ page }) => {
-    await signInAs(page, env!, TEST_IDENTITIES.moderatorB);
+    await signInAs(page, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
     await page.goto("/admin/editorial");
     const panel = page.locator("details").first();
     await panel.locator("summary").click();
@@ -67,7 +71,7 @@ test.describe("authenticated editorial workbench", () => {
 
   test("high-impact content needs two distinct reviewers (quorum)", async ({ page, browser }) => {
     // Reviewer A approves the high-impact draft: not yet eligible.
-    await signInAs(page, env!, TEST_IDENTITIES.adminA);
+    await signInAs(page, env!, TEST_IDENTITIES.adminA, ["admin", "moderator"]);
     await page.goto("/admin/editorial");
     const hi = page.locator("details", { hasText: /high-impact/i }).first();
     await hi.locator("summary").click();
@@ -79,7 +83,7 @@ test.describe("authenticated editorial workbench", () => {
     // Reviewer B (distinct) approves the same revision: now eligible.
     const ctxB = await browser.newContext();
     const pageB = await ctxB.newPage();
-    await signInAs(pageB, env!, TEST_IDENTITIES.moderatorB);
+    await signInAs(pageB, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
     await pageB.goto("/admin/editorial");
     const hiB = pageB.locator("details", { hasText: /high-impact/i }).first();
     await hiB.locator("summary").click();
@@ -91,7 +95,7 @@ test.describe("authenticated editorial workbench", () => {
   });
 
   test("the same reviewer cannot approve the same revision twice (duplicate rejection)", async ({ page }) => {
-    await signInAs(page, env!, TEST_IDENTITIES.adminA);
+    await signInAs(page, env!, TEST_IDENTITIES.adminA, ["admin", "moderator"]);
     await page.goto("/admin/editorial");
     const hi = page.locator("details", { hasText: /high-impact/i }).first();
     await hi.locator("summary").click();
@@ -105,13 +109,13 @@ test.describe("authenticated editorial workbench", () => {
     // After a new revision is published for the card, prior approvals are shown
     // superseded and the item is no longer eligible. (A new revision is added out
     // of band by the setup; this asserts the UI reflects the DB invalidation.)
-    await signInAs(page, env!, TEST_IDENTITIES.moderatorB);
+    await signInAs(page, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
     await page.goto("/admin/editorial");
     await expect(page.getByText(/superseded|not yet eligible/i).first()).toBeVisible();
   });
 
   test("session expiry is handled without a false success", async ({ page }) => {
-    await signInAs(page, env!, TEST_IDENTITIES.moderatorB);
+    await signInAs(page, env!, TEST_IDENTITIES.moderatorB, ["moderator"]);
     await page.goto("/admin/editorial");
     await signOut(page); // drop the session cookie mid-flow
     const res = await page.goto("/admin/editorial");

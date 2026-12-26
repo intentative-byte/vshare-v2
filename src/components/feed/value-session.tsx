@@ -215,9 +215,15 @@ export function ValueSession({ session, onRestart }: ValueSessionProps) {
         </p>
 
         <div className="mt-5 flex flex-wrap gap-2">
-          <ButtonLink href={card.source.url} size="md">
-            Read the original
-          </ButtonLink>
+          {card.isOriginal ? (
+            <ButtonLink href={`/c/${card.slug}`} size="md">
+              Open this original
+            </ButtonLink>
+          ) : (
+            <ButtonLink href={card.source.url} size="md">
+              Read the original
+            </ButtonLink>
+          )}
           <Button
             variant="secondary"
             disabled={busy || state.completed}

@@ -41,6 +41,8 @@ export type Card = {
   isAiAssisted: boolean;
   isHighImpact: boolean;
   publishedAt: string | null;
+  /** Our own work, so the card holds the thing itself rather than a link to it. */
+  isOriginal: boolean;
 };
 
 /** A card in a queue or list, where the full text is not needed. */

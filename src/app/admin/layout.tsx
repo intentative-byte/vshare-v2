@@ -9,6 +9,8 @@ export const metadata = { title: "Admin" };
 
 const sections = [
   { href: "/admin/queue", label: "Queue" },
+  { href: "/admin/editorial", label: "Editorial" },
+  { href: "/admin/originals", label: "Originals" },
   { href: "/admin/cards/new", label: "New card" },
   { href: "/admin/taxonomy", label: "Taxonomy" },
   { href: "/admin/metrics", label: "Measurement" },

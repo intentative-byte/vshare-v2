@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
 import { SelectField } from "@/components/ui/select-field";
+import { OriginalEvidence } from "@/components/originals/original-evidence";
 import { recordEditorialDecision } from "@/modules/content";
+import type { OriginalMedia } from "@/modules/originals";
 import {
   DECISION_GUIDANCE,
   DEFAULT_FILTERS,
@@ -65,6 +67,8 @@ export type BoardItem = {
   requiredApprovers: number;
   approversOnCurrent: number;
   viewerApprovedCurrent: boolean;
+  /** Our own media bound to this exact revision, when the card is an original. */
+  original?: OriginalMedia | null;
 };
 
 export type Reviewer = { userId: string; displayName: string; roles: string[] };
@@ -294,6 +298,8 @@ function ItemPanel({ item, reviewer, mode }: { item: BoardItem; reviewer: Review
         ) : (
           <p className="mt-2 text-danger">This content has no current revision; it cannot be reviewed.</p>
         )}
+
+        {item.original ? <OriginalEvidence media={item.original} title={item.version?.title ?? item.slug} /> : null}
 
         <p className="mt-2 text-xs">
           <strong>Source:</strong>{" "}

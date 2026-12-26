@@ -5,8 +5,11 @@ import { BrandLockup } from "@/components/shell/brand";
 import { ButtonLink } from "@/components/ui/button";
 import { HighImpactNotice } from "@/components/catalogue/high-impact-notice";
 import { CardActions } from "@/components/catalogue/card-actions";
+import { OriginalDetails } from "@/components/originals/original-details";
+import { OriginalPlayer } from "@/components/originals/original-player";
 import { isDatabaseConfigured } from "@/platform/env";
 import { findPublishedCard } from "@/modules/content/server";
+import { findPublicMedia } from "@/modules/originals/server";
 
 type Params = { slug: string };
 
@@ -42,6 +45,8 @@ export default async function CardPage({ params }: { params: Promise<Params> }) 
     notFound();
   }
 
+  const original = card.isOriginal ? await findPublicMedia(card.id) : null;
+
   return (
     <div className="min-h-svh">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-4 py-5 sm:px-6">
@@ -57,13 +62,20 @@ export default async function CardPage({ params }: { params: Promise<Params> }) 
             <span>{card.topic.name}</span>
             <span className="text-silver-dim">{card.level}</span>
             <span className="text-silver-dim">{card.estimatedMinutes} min</span>
-            <span className="text-silver-dim">{card.format}</span>
+            <span className="text-silver-dim">{original?.kind === "image" ? "artwork" : card.format}</span>
           </p>
 
           <h1 className="mt-3 text-3xl text-white sm:text-4xl">{card.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-silver">{card.summary}</p>
 
           {card.isHighImpact ? <HighImpactNotice className="mt-6" /> : null}
+
+          {original ? (
+            <div className="mt-6">
+              <OriginalPlayer media={original} title={card.title} />
+              <OriginalDetails media={original} />
+            </div>
+          ) : null}
 
           <section className="mt-8" aria-labelledby="takeaways">
             <h2 id="takeaways" className="text-lg text-white">
@@ -99,7 +111,7 @@ export default async function CardPage({ params }: { params: Promise<Params> }) 
             </p>
             <p className="mt-1 text-sm break-words text-silver-dim">{card.source.url}</p>
 
-            {card.isAiAssisted ? (
+            {card.isAiAssisted && !card.isOriginal ? (
               <p className="mt-3 text-sm text-silver-dim">
                 This summary was drafted with AI assistance and reviewed by a person before
                 publication.
@@ -107,13 +119,15 @@ export default async function CardPage({ params }: { params: Promise<Params> }) 
             ) : null}
 
             <div className="mt-5 flex flex-wrap gap-3">
-              <ButtonLink href={card.source.url}>Read the original</ButtonLink>
+              <ButtonLink href={card.source.url}>{card.isOriginal ? "Read the source" : "Read the original"}</ButtonLink>
               <ButtonLink href={`/explore/${card.categorySlug}`} variant="secondary">
                 More in this category
               </ButtonLink>
             </div>
             <p className="mt-3 text-xs text-silver-dim">
-              VSHARES summarises and links. The original remains the work of its publisher.
+              {card.isOriginal
+                ? "A VSHARES Original. The source above remains the work of its publisher."
+                : "VSHARES summarises and links. The original remains the work of its publisher."}
             </p>
           </section>
 

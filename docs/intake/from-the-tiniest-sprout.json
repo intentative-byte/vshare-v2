@@ -1,0 +1,116 @@
+{
+  "manifest_version": "1.0",
+  "content_id": "from-the-tiniest-sprout",
+  "revision": 1,
+  "producer": "claude",
+  "kind": "image",
+  "title": "From the Tiniest Sprout",
+  "series": null,
+  "category": "productivity",
+  "topic": "habits",
+  "tags": [
+    "habits",
+    "philosophy",
+    "tao-te-ching"
+  ],
+  "audience": "Adults and older teenagers",
+  "level": "beginner",
+  "language": "en-GB",
+  "summary": "A line from the Tao Te Ching, chapter 64, in James Legge's 1891 translation. The passage says to act on things while they are still small, which holds for a skill you want and for a problem you do not.",
+  "value_learned": [
+    "Large things are easiest to shape while they are small. That is true of good habits, and of problems."
+  ],
+  "reflection": "Name one sprout in your life. If you want the tree, give it ten minutes today. If you do not, deal with it now while it is small.",
+  "fiction": {
+    "is_fiction": false,
+    "notice": null
+  },
+  "sources": [
+    {
+      "id": "legge-1891",
+      "url": "https://www.gutenberg.org/ebooks/216",
+      "title": "The Tao Teh King, translated by James Legge",
+      "publisher": "Project Gutenberg",
+      "author": "Laozi (attributed)",
+      "kind": "primary",
+      "retrieved_on": "2026-12-26"
+    }
+  ],
+  "claims": [
+    {
+      "id": "act-early",
+      "claim": "The tree which fills the arms grew from the tiniest sprout; order should be secured before disorder has begun.",
+      "source_id": "legge-1891",
+      "passage": "Action should be taken before a thing has made its appearance; order should be secured before disorder has begun. The tree which fills the arms grew from the tiniest sprout; the tower of nine storeys rose from a (small) heap of earth; the journey of a thousand li commenced with a single step."
+    }
+  ],
+  "no_factual_claims_reason": null,
+  "quotes": [
+    {
+      "text": "The tree which fills the arms grew from the tiniest sprout.",
+      "author": "Laozi (attributed)",
+      "work": "Tao Te Ching, chapter 64",
+      "translator": "James Legge",
+      "reader": null,
+      "source_id": "legge-1891",
+      "rights_basis": "Published in 1891; the translator died in 1897, so the translation is in the public domain."
+    }
+  ],
+  "credits": {
+    "created_by": "Dot Davinci",
+    "others": []
+  },
+  "rights": {
+    "confirmed": true,
+    "confirmed_by": "Claude, as producer",
+    "components": [
+      {
+        "what": "Artwork",
+        "holder": "Dot Davinci",
+        "licence": "Made with Animagine XL 4.0 under the CreativeML Open RAIL++-M licence",
+        "url": "https://huggingface.co/cagliostrolab/animagine-xl-4.0",
+        "permits_publication": true
+      },
+      {
+        "what": "English translation",
+        "holder": "James Legge, 1891",
+        "licence": "Public domain",
+        "url": "https://www.gutenberg.org/ebooks/216",
+        "permits_publication": true
+      },
+      {
+        "what": "Fonts",
+        "holder": "Their designers",
+        "licence": "SIL Open Font License 1.1",
+        "url": null,
+        "permits_publication": true
+      }
+    ]
+  },
+  "ai_disclosure": {
+    "used": true,
+    "statement": "The picture was made with an AI image model and finished by hand in code. The quotation is James Legge's own wording.",
+    "tools": [
+      {
+        "name": "Animagine XL 4.0",
+        "used_for": "The forest and tree artwork",
+        "licence": "CreativeML Open RAIL++-M"
+      }
+    ]
+  },
+  "transcript": "合抱之木，生於毫末\nThe tree which fills the arms grew from the tiniest sprout.\nTao Te Ching, chapter 64. Attributed to Laozi. Tr. James Legge, 1891\nArt by Dot Davinci",
+  "alt_text": "A small bright green sprout with two leaves stands in front of the mossy roots of an enormous forest tree. Pale measuring arcs spread out from the sprout to the tree. The same line is written in Chinese down the right-hand side.",
+  "files": {
+    "media": {
+      "filename": "from-the-tiniest-sprout.jpg",
+      "mime": "image/jpeg",
+      "bytes": 602360,
+      "sha256": "9c6f6fe147c764201b20e0241f81d99cb04a0962d9243d39b9864c232bb4c0cb",
+      "width": 2160,
+      "height": 2700,
+      "duration_seconds": null
+    },
+    "captions": null,
+    "poster": null
+  }
+}

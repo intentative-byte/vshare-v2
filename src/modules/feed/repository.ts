@@ -66,7 +66,7 @@ export async function loadCandidates(options: {
     .from("content_items")
     .select(
       `id, primary_topic_id, quality_score, level, estimated_minutes, published_at, format,
-       content_versions!content_items_current_version_id_fkey ( source_name ),
+       content_versions!content_items_current_version_fkey ( source_name ),
        content_stats ( impressions, completions ),
        content_topics ( topic_id )`,
     )
