@@ -87,7 +87,17 @@ function meetsAccess(access: Access, viewer: Viewer | null): ErrorCode | null {
     return viewer.isGuest ? "FORBIDDEN" : null;
   }
 
-  if (viewer.isGuest || !viewer.roles.includes(access)) {
+  // A role-gated action. An admin is a superset of a moderator, so an admin
+  // satisfies a "moderator" requirement — the same rule the database enforces
+  // through app.is_staff() (= has_role('moderator') or has_role('admin')).
+  // Without this, an admin is denied the moderation queue and other
+  // moderator-gated actions while a moderator is allowed. A "moderator" never
+  // satisfies an "admin" requirement.
+  if (viewer.isGuest) {
+    return "FORBIDDEN";
+  }
+
+  if (!viewer.roles.includes(access) && !viewer.roles.includes("admin")) {
     return "FORBIDDEN";
   }
 

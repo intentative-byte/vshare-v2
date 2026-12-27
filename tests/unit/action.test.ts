@@ -95,6 +95,17 @@ describe("access control", () => {
     expect((await action("admin")({ value: "hi" })).ok).toBe(true);
   });
 
+  it("lets an admin through a moderator action (admin is a superset)", async () => {
+    // Regression: an admin held only the "admin" role, so a flat
+    // roles.includes("moderator") check denied them the moderation queue and
+    // every other moderator-gated action while a moderator was allowed. The
+    // database treats an admin as staff (app.is_staff()); the pipeline must too.
+    signedInAs(admin);
+    const result = await action("moderator")({ value: "hi" });
+
+    expect(result).toEqual({ ok: true, data: "done" });
+  });
+
   it("never treats a client-supplied identity as authentication", async () => {
     const result = await action("account")({ value: "hi", userId: admin.userId });
 
