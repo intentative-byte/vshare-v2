@@ -1,0 +1,170 @@
+{
+  "manifest_version": "1.0",
+  "content_id": "the-measure-of-a-shadow",
+  "revision": 1,
+  "producer": "claude",
+  "kind": "video",
+  "title": "The Measure of a Shadow",
+  "series": null,
+  "category": "mathematics",
+  "topic": "measurement-and-estimation",
+  "tags": [
+    "estimation",
+    "fractions",
+    "eratosthenes",
+    "history-of-science"
+  ],
+  "audience": "Anyone from about nine upwards. The age label is set by a reviewer.",
+  "level": "beginner",
+  "language": "en-GB",
+  "summary": "How one shadow and one distance were enough to estimate the size of the Earth more than 2,000 years ago, and how the same step, measuring a part and asking what fraction of the whole it is, works on any problem too big to measure.",
+  "value_learned": [
+    "You can estimate something far too large to measure directly. Find a part you can measure, work out what fraction of the whole it is, and multiply.",
+    "An estimate rests on assumptions. Saying what they are lets other people check it."
+  ],
+  "reflection": "Pick one thing that feels too big this week. Measure one honest piece of it: one page, one hour, one bill. Then ask how many of those make the whole.",
+  "fiction": {
+    "is_fiction": true,
+    "notice": "The Keeper of the Files, the scenes and how everyone looks are imagined. The method and the numbers are history, as later writers reported them."
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Eratosthenes",
+      "title": "Eratosthenes",
+      "publisher": "Wikipedia",
+      "author": null,
+      "kind": "secondary",
+      "retrieved_on": "2026-12-26"
+    },
+    {
+      "id": "mactutor",
+      "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/",
+      "title": "Eratosthenes: Biography",
+      "publisher": "MacTutor History of Mathematics, University of St Andrews",
+      "author": null,
+      "kind": "secondary",
+      "retrieved_on": "2026-12-26"
+    }
+  ],
+  "claims": [
+    {
+      "id": "librarian",
+      "claim": "Eratosthenes was a librarian: he ran the Library of Alexandria.",
+      "source_id": "wikipedia",
+      "passage": "Eratosthenes eventually became the chief librarian at the Library of Alexandria."
+    },
+    {
+      "id": "no-shadow",
+      "claim": "At noon at midsummer there was no shadow in Syene, and there was one in Alexandria.",
+      "source_id": "wikipedia",
+      "passage": "At noon on the summer solstice, there were still shadows in Alexandria. However, in Syene, rods cast no shadows, and the Sun's rays shone straight down into the city-center well."
+    },
+    {
+      "id": "one-fiftieth",
+      "claim": "Eratosthenes measured the shadow at Alexandria as one-fiftieth of a circle and took that as the share of the Earth between the two cities.",
+      "source_id": "wikipedia",
+      "passage": "According to Cleomedes, Eratosthenes then measured the shadow's angle to be about 7.2 degrees, which is 1/50 of a full circle, and reasoned using alternate interior angles that this angle represented the portion of Earth's curvature between the two cities."
+    },
+    {
+      "id": "five-thousand",
+      "claim": "The distance between Alexandria and Syene was reported to be about 5,000 stadia (stades), measured by professional bematists.",
+      "source_id": "wikipedia",
+      "passage": "The distance between Alexandria and Syene was reported to be about 5,000 stadia, as measured by professional bematists"
+    },
+    {
+      "id": "multiply",
+      "claim": "Eratosthenes multiplied this number by 50 and arrived at roughly 250,000 stadia (stades) for the Earth's circumference.",
+      "source_id": "wikipedia",
+      "passage": "Eratosthenes multiplied this number by 50 and arrived at a total of roughly 250,000 stadia for the Earth's circumference."
+    },
+    {
+      "id": "an-estimate",
+      "claim": "How accurate this value is depends on the length of the stadium (the stade), which scholars have argued over for a long time.",
+      "source_id": "mactutor",
+      "passage": "Of course how accurate this value is depends on the length of the stadium and scholars have argued over this for a long time."
+    },
+    {
+      "id": "two-cities",
+      "claim": "He compared the noon shadow at midsummer in Syene and in Alexandria, assuming the sun's rays were parallel.",
+      "source_id": "mactutor",
+      "passage": "Eratosthenes compared the noon shadow at midsummer between Syene (now Aswan on the Nile in Egypt) and Alexandria. He assumed that the sun was so far away that its rays were essentially parallel, and then with a knowledge of the distance between Syene and Alexandria, he gave the length of the circumference of the Earth as 250,000 stadia."
+    }
+  ],
+  "no_factual_claims_reason": null,
+  "quotes": [],
+  "credits": {
+    "created_by": "Dot Davinci",
+    "others": []
+  },
+  "rights": {
+    "confirmed": true,
+    "confirmed_by": "Claude, as producer",
+    "components": [
+      {
+        "what": "Artwork",
+        "holder": "Dot Davinci",
+        "licence": "Made with Animagine XL 4.0 under the CreativeML Open RAIL++-M licence",
+        "url": "https://huggingface.co/cagliostrolab/animagine-xl-4.0",
+        "permits_publication": true
+      },
+      {
+        "what": "Narration",
+        "holder": "Dot Davinci",
+        "licence": "Synthetic voice made with Kokoro under the Apache License 2.0",
+        "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+        "permits_publication": true
+      },
+      {
+        "what": "Script and music",
+        "holder": "Dot Davinci",
+        "licence": "Original work, the music composed in code",
+        "url": null,
+        "permits_publication": true
+      },
+      {
+        "what": "Fonts",
+        "holder": "Their designers",
+        "licence": "SIL Open Font License 1.1",
+        "url": null,
+        "permits_publication": true
+      }
+    ]
+  },
+  "ai_disclosure": {
+    "used": true,
+    "statement": "The pictures and the narrator's voice were made with AI models. The script was written with AI assistance and checked against the sources.",
+    "tools": [
+      {
+        "name": "Animagine XL 4.0",
+        "used_for": "The pictures",
+        "licence": "CreativeML Open RAIL++-M"
+      },
+      {
+        "name": "Kokoro",
+        "used_for": "The narrator's voice",
+        "licence": "Apache License 2.0"
+      }
+    ]
+  },
+  "transcript": "One shadow, and one distance. With those, a librarian worked out the size of the world. His name was Eratosthenes. And his question was far too big to touch. In Syene, in the south of Egypt, the midsummer sun at noon cast no shadow. But in Alexandria, it did. So he measured it. One-fiftieth of a circle. Now, the leap. If the angle is one-fiftieth of a circle, then the distance between the cities is one-fiftieth of the Earth. 5,000 stades × 50 = 250,000 stades. It was an estimate, built on assumptions. But he reasoned in steps that others could check. So when a problem feels too big, don't try to measure all of it. Find one honest piece. Then ask: what is this a fraction of?",
+  "alt_text": "In a richly painted ancient setting, a bearded man in a white robe with a blue Greek border studies a shadow in Alexandria. A ring divided into fifty blocks then fills up, one block at a time, while a counter climbs from 5,000 to 250,000 stades.",
+  "files": {
+    "media": {
+      "filename": "wisdom-files-the-measure-of-a-shadow.mp4",
+      "mime": "video/mp4",
+      "bytes": 22132907,
+      "sha256": "d4d82ce25cd211b42cb00717a51121d34b4629156bb2392481deb31f86e8470d",
+      "width": 1080,
+      "height": 1920,
+      "duration_seconds": 58.25
+    },
+    "captions": {
+      "filename": "wisdom-files-the-measure-of-a-shadow.vtt",
+      "mime": "text/vtt",
+      "bytes": 1260,
+      "sha256": "057d2dfe298e4dfdf095f838d111abfae7143f64dfaaecf8c608f5f8b51174aa"
+    },
+    "poster": null
+  }
+}

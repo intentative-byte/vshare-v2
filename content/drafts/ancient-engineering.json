@@ -1,0 +1,546 @@
+{
+  "notice": "Unpublished drafts for independent editorial review. Not approved, not catalogue content.",
+  "subject": "engineering",
+  "steps": [
+    {
+      "card": {
+        "slug": "water-screw-linked-to-archimedes",
+        "topic": "machines-and-mechanisms",
+        "sourceUrl": "https://lexundria.com/vitr/10.6/mg",
+        "sourceName": "Vitruvius, On Architecture 10.6",
+        "sourceAuthor": "Vitruvius, translated by Morris Hicky Morgan",
+        "title": "The water screw linked to Archimedes",
+        "summary": "A spiral inside a tube can lift water as it turns. Tradition credits Archimedes, in the third century BC, but historians have argued for and against a much earlier origin (Dalley and Oleson, 2003). The Roman writer Vitruvius explains how to build one, and says it was turned by people treading it (10.6).",
+        "takeaways": [
+          "It is attributed to Archimedes. Who first made one is still argued over (Dalley and Oleson, 2003).",
+          "It raised a lot of water, but not as high as a water wheel could (Vitruvius 10.6.1).",
+          "It was work: men turned it by treading (Vitruvius 10.6.3)."
+        ],
+        "nextStep": "Wind a strip of paper around a pencil in an even spiral. Turn the pencil slowly and watch which way the spiral seems to travel.",
+        "minutes": 6,
+        "level": "beginner"
+      },
+      "claims": [
+        {
+          "claim": "The screw is traditionally credited to Archimedes, in the third century BC.",
+          "sources": [
+            {
+              "url": "https://doi.org/10.1353/tech.2003.0011",
+              "title": "Dalley and Oleson, Sennacherib, Archimedes, and the Water Screw, Technology and Culture 44 (2003), abstract",
+              "passage": "Invention of the water screw is traditionally credited to the third-century B.C. Greek scientist-engineer Archimedes"
+            }
+          ]
+        },
+        {
+          "claim": "Its origin is argued both ways, including centuries earlier.",
+          "sources": [
+            {
+              "url": "https://doi.org/10.1353/tech.2003.0011",
+              "title": "Dalley and Oleson, Sennacherib, Archimedes, and the Water Screw, Technology and Culture 44 (2003), abstract",
+              "passage": "Arguments are presented for and against the invention of the device centuries before Archimedes"
+            }
+          ]
+        },
+        {
+          "claim": "Its channels are spiral.",
+          "sources": [
+            {
+              "url": "https://lexundria.com/vitr/10.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.6",
+              "passage": "make spiral channels which naturally look just like those of a snail shell."
+            }
+          ]
+        },
+        {
+          "claim": "It raised much water, but not as high as the wheel.",
+          "sources": [
+            {
+              "url": "https://lexundria.com/vitr/10.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.6",
+              "passage": "There is also the method of the screw, which raises a great quantity of water, but does not carry it as high as does the wheel."
+            }
+          ]
+        },
+        {
+          "claim": "Men turned it by treading.",
+          "sources": [
+            {
+              "url": "https://lexundria.com/vitr/10.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.6",
+              "passage": "thus the screw is turned by the treading of men."
+            }
+          ]
+        },
+        {
+          "claim": "Its head stands three parts high for five parts of length.",
+          "sources": [
+            {
+              "url": "https://lexundria.com/vitr/10.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.6",
+              "passage": "let its length be divided into five parts; let three of them denote the height of the head of the screw"
+            }
+          ]
+        },
+        {
+          "claim": "Its diameter is one eighth of its length.",
+          "sources": [
+            {
+              "url": "https://lexundria.com/vitr/10.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.6",
+              "passage": "built up until the total diameter is equal to one eighth of the length."
+            }
+          ]
+        },
+        {
+          "claim": "Athenaeus, quoting Moschion, says one man pumped out a great ship's hold with an engine devised by Archimedes.",
+          "sources": [
+            {
+              "url": "https://www.gutenberg.org/ebooks/36921",
+              "title": "Athenaeus, The Deipnosophists, translated by C. D. Yonge (1854), Book 5",
+              "passage": "Moschion, then, writes as follows"
+            },
+            {
+              "url": "https://www.gutenberg.org/ebooks/36921",
+              "title": "Athenaeus, The Deipnosophists, translated by C. D. Yonge (1854), Book 5",
+              "passage": "was pumped out by one man, by means of a pulley, by an engine which was the contrivance of Archimedes."
+            }
+          ]
+        }
+      ],
+      "explanations": [
+        {
+          "level": "grow",
+          "body": "Working out a screw from Vitruvius' proportions (Morgan's translation)\n\nHow tall? Divide its length into five parts. The top stands three of those parts high (10.6.4). For a screw 10 feet long, one part is 10 ÷ 5 = 2 feet, so the top is 3 × 2 = 6 feet up.\n\nHow wide? Its diameter is one eighth of its length (10.6.3). For 16 feet, that is 16 ÷ 8 = 2 feet.\n\nThe ship story. Athenaeus quotes a writer called Moschion, who says the deep hold of a huge ship was pumped out by one man using an engine devised by Archimedes (Book 5, Yonge's translation). This translation says \"engine\" and \"pulley\". It does not say \"screw\", so treat a link to the water screw as an interpretation. It also does not say the work was easy."
+        }
+      ],
+      "quiz": {
+        "slug": "water-screw-quiz",
+        "title": "The water screw: who, how and how big?",
+        "valueLevel": "grow",
+        "difficulty": "beginner",
+        "aiAssisted": true,
+        "reflection": "Think of something you use every day that is credited to one inventor. How would you check that?",
+        "questions": [
+          {
+            "concept": "who-made-it",
+            "purpose": "understanding",
+            "kind": "single_choice",
+            "stem": "What can we safely say about who invented the water screw?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Archimedes certainly invented it"
+              },
+              {
+                "id": "b",
+                "text": "It is traditionally credited to Archimedes, but its origin is debated"
+              },
+              {
+                "id": "c",
+                "text": "Vitruvius says he invented it himself"
+              }
+            ],
+            "answer": [
+              "b"
+            ],
+            "explanation": "Greek and Latin texts credit Archimedes, but historians have argued for and against an origin centuries earlier.",
+            "source": {
+              "url": "https://doi.org/10.1353/tech.2003.0011",
+              "title": "Dalley and Oleson, Sennacherib, Archimedes, and the Water Screw, Technology and Culture 44 (2003), abstract",
+              "passage": "Invention of the water screw is traditionally credited to the third-century B.C. Greek scientist-engineer Archimedes"
+            }
+          },
+          {
+            "concept": "what-turned-it",
+            "purpose": "understanding",
+            "kind": "single_choice",
+            "stem": "In Vitruvius' description, what turned the screw?",
+            "options": [
+              {
+                "id": "a",
+                "text": "People treading it"
+              },
+              {
+                "id": "b",
+                "text": "The flow of the river"
+              },
+              {
+                "id": "c",
+                "text": "A falling weight"
+              }
+            ],
+            "answer": [
+              "a"
+            ],
+            "explanation": "Vitruvius says men turned it by treading. It moved a lot of water, but it still took their work.",
+            "source": {
+              "url": "https://lexundria.com/vitr/10.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.6",
+              "passage": "thus the screw is turned by the treading of men."
+            }
+          },
+          {
+            "concept": "screw-or-wheel",
+            "purpose": "understanding",
+            "kind": "true_false",
+            "stem": "Vitruvius says the screw lifts water higher than the water wheel does.",
+            "options": [
+              {
+                "id": "t",
+                "text": "True"
+              },
+              {
+                "id": "f",
+                "text": "False"
+              }
+            ],
+            "answer": [
+              "f"
+            ],
+            "explanation": "He says the opposite about height: the screw raises a great quantity, but not as high as the wheel.",
+            "source": {
+              "url": "https://lexundria.com/vitr/10.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.6",
+              "passage": "There is also the method of the screw, which raises a great quantity of water, but does not carry it as high as does the wheel."
+            }
+          },
+          {
+            "concept": "height-of-the-head",
+            "purpose": "application",
+            "kind": "numeric",
+            "stem": "Vitruvius divides the screw's length into five parts and sets its top three parts high. A screw is 20 feet long. How many feet high is its top?",
+            "options": [],
+            "answer": {
+              "value": 12,
+              "tolerance": 0.01
+            },
+            "explanation": "One part is 20 divided by 5, which is 4 feet. Three parts are 12 feet.",
+            "source": {
+              "url": "https://lexundria.com/vitr/10.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.6",
+              "passage": "let its length be divided into five parts; let three of them denote the height of the head of the screw"
+            }
+          },
+          {
+            "concept": "width-from-length",
+            "purpose": "application",
+            "kind": "numeric",
+            "stem": "Vitruvius makes the screw's diameter one eighth of its length. A screw is 24 feet long. How many feet across is it?",
+            "options": [],
+            "answer": {
+              "value": 3,
+              "tolerance": 0.01
+            },
+            "explanation": "24 divided by 8 is 3, so it is 3 feet across.",
+            "source": {
+              "url": "https://lexundria.com/vitr/10.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.6",
+              "passage": "built up until the total diameter is equal to one eighth of the length."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "card": {
+        "slug": "vitruvius-aqueduct-slope",
+        "topic": "structures-and-materials",
+        "sourceUrl": "https://lexundria.com/vitr/8.6/mg",
+        "sourceName": "Vitruvius, On Architecture 8.6",
+        "sourceAuthor": "Vitruvius, translated by Morris Hicky Morgan",
+        "title": "How gently should an aqueduct slope?",
+        "summary": "Water in a channel needs a slope. In Morgan's translation, the Roman writer Vitruvius asks for a fall of at least a quarter of an inch in every hundred feet (8.6.1). Another translator, Gwilt, reads the same line as half a foot. This is what a Roman book prescribed, not advice for building anything today.",
+        "takeaways": [
+          "In Morgan's reading, 400 feet of channel falls at least 1 inch, and 1 km falls about 20.8 cm (8.6.1).",
+          "Gwilt's reading is 24 times steeper. An old number is only as sure as its translation (8.6.1).",
+          "Vitruvius wanted the channel covered, to keep the sun off the water (8.6.1)."
+        ],
+        "nextStep": "Take a 4-metre length of floor. Work out how far it would fall at 1 part in 4,800, then find something that thick.",
+        "minutes": 7,
+        "level": "beginner"
+      },
+      "claims": [
+        {
+          "claim": "Morgan: a fall of at least a quarter of an inch in every hundred feet.",
+          "sources": [
+            {
+              "url": "https://lexundria.com/vitr/8.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 8.6",
+              "passage": "let the bed of the channel have a gradient of not less than a quarter of an inch for every hundred feet"
+            }
+          ]
+        },
+        {
+          "claim": "Gwilt: at least half a foot in a hundred.",
+          "sources": [
+            {
+              "url": "https://lexundria.com/vitr/8.6/gw",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Joseph Gwilt, 8.6",
+              "passage": "the bed of the channel must have a fall of not less than half a foot to a length of one hundred."
+            }
+          ]
+        },
+        {
+          "claim": "The channel was to be arched over to keep off the sun.",
+          "sources": [
+            {
+              "url": "https://lexundria.com/vitr/8.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 8.6",
+              "passage": "let the masonry structure be arched over, so that the sun may not strike the water at all."
+            }
+          ]
+        }
+      ],
+      "explanations": [
+        {
+          "level": "explore",
+          "body": "Imagine a channel as long as 400 one-foot rulers laid end to end. In Morgan's translation, Vitruvius wanted it to drop at least a quarter of an inch for every 100 feet (8.6.1).\n\nThere are four hundreds in 400. Four quarter inches make 1 inch. So the far end is only 1 inch lower than the start.\n\nThis is a rule from an old Roman book. It is not a guide for building something now."
+        },
+        {
+          "level": "grow",
+          "body": "The rule in Morgan's translation: a fall of at least a quarter of an inch in every 100 feet (8.6.1).\n\n400 feet. 400 ÷ 100 = 4, and 4 × ¼ inch = 1 inch.\n\nAs a ratio. 100 feet is 100 × 12 = 1,200 inches. 1,200 ÷ ¼ = 4,800, so the slope is 1 in 4,800.\n\n1 kilometre. 1 km is 100,000 cm. 100,000 ÷ 4,800 = 20.83, so about 20.8 cm. A ratio has no units, so this holds for any foot divided into 12 inches.\n\nThe other reading. Gwilt translates the same line as half a foot in a hundred (8.6.1). That is 1 in 200, so 1 km would fall 5 metres: 24 times as much.\n\nBoth are historical prescriptions, not modern construction advice. Do not use either to design or change a pipe, drain or channel."
+        }
+      ],
+      "quiz": {
+        "slug": "vitruvius-aqueduct-slope-quiz",
+        "title": "The slope of an aqueduct",
+        "valueLevel": "grow",
+        "difficulty": "beginner",
+        "aiAssisted": true,
+        "reflection": "Where have you trusted a number without checking where it came from?",
+        "questions": [
+          {
+            "concept": "least-not-most",
+            "purpose": "understanding",
+            "kind": "true_false",
+            "stem": "In Morgan's translation, a quarter of an inch in every hundred feet is the least slope Vitruvius allows.",
+            "options": [
+              {
+                "id": "t",
+                "text": "True"
+              },
+              {
+                "id": "f",
+                "text": "False"
+              }
+            ],
+            "answer": [
+              "t"
+            ],
+            "explanation": "He says \"not less than\", so it is a minimum. A steeper channel would also meet his rule.",
+            "source": {
+              "url": "https://lexundria.com/vitr/8.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 8.6",
+              "passage": "let the bed of the channel have a gradient of not less than a quarter of an inch for every hundred feet"
+            }
+          },
+          {
+            "concept": "why-covered",
+            "purpose": "understanding",
+            "kind": "single_choice",
+            "stem": "Why did Vitruvius want the channel arched over?",
+            "options": [
+              {
+                "id": "a",
+                "text": "To make the water flow faster"
+              },
+              {
+                "id": "b",
+                "text": "To carry a road"
+              },
+              {
+                "id": "c",
+                "text": "To keep the sun off the water"
+              }
+            ],
+            "answer": [
+              "c"
+            ],
+            "explanation": "He asks for the masonry to be arched over so that the sun does not strike the water at all.",
+            "source": {
+              "url": "https://lexundria.com/vitr/8.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 8.6",
+              "passage": "let the masonry structure be arched over, so that the sun may not strike the water at all."
+            }
+          },
+          {
+            "concept": "two-translations",
+            "purpose": "understanding",
+            "kind": "single_choice",
+            "stem": "Morgan's translation says a quarter of an inch per hundred feet. What does Gwilt's say?",
+            "options": [
+              {
+                "id": "a",
+                "text": "The same"
+              },
+              {
+                "id": "b",
+                "text": "Half a foot, which is much steeper"
+              },
+              {
+                "id": "c",
+                "text": "Nothing about slope"
+              }
+            ],
+            "answer": [
+              "b"
+            ],
+            "explanation": "Gwilt gives half a foot in a hundred, which is 24 times steeper. It pays to compare translations of an old number.",
+            "source": {
+              "url": "https://lexundria.com/vitr/8.6/gw",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Joseph Gwilt, 8.6",
+              "passage": "the bed of the channel must have a fall of not less than half a foot to a length of one hundred."
+            }
+          },
+          {
+            "concept": "fall-over-400-feet",
+            "purpose": "application",
+            "kind": "numeric",
+            "stem": "Use Morgan's reading: a quarter of an inch in every 100 feet. What is the least fall over 400 feet, in inches?",
+            "options": [],
+            "answer": {
+              "value": 1,
+              "tolerance": 0.001
+            },
+            "explanation": "400 feet is four lots of 100 feet, and four quarter inches make 1 inch.",
+            "source": {
+              "url": "https://lexundria.com/vitr/8.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 8.6",
+              "passage": "let the bed of the channel have a gradient of not less than a quarter of an inch for every hundred feet"
+            }
+          },
+          {
+            "concept": "fall-over-a-kilometre",
+            "purpose": "application",
+            "kind": "numeric",
+            "stem": "The same rule is 1 part in 4,800. What is the least fall over 1 kilometre, in centimetres? Round to one decimal place.",
+            "options": [],
+            "answer": {
+              "value": 20.8,
+              "tolerance": 0.2
+            },
+            "explanation": "1 kilometre is 100,000 centimetres. 100,000 divided by 4,800 is 20.83, so about 20.8 centimetres.",
+            "source": {
+              "url": "https://lexundria.com/vitr/8.6/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 8.6",
+              "passage": "let the bed of the channel have a gradient of not less than a quarter of an inch for every hundred feet"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "card": {
+        "slug": "roman-lifting-machine",
+        "topic": "machines-and-mechanisms",
+        "sourceUrl": "https://lexundria.com/vitr/10.2/mg",
+        "sourceName": "Vitruvius, On Architecture 10.2",
+        "sourceAuthor": "Vitruvius, translated by Morris Hicky Morgan",
+        "title": "How Roman builders lifted heavy stone",
+        "summary": "Vitruvius describes lifting machines used to build temples and public buildings. Two timbers hold up a set of pulleys, and a rope runs from the pulleys to a winding drum called a windlass. People turn the drum with bars, the rope tightens and the load rises (10.2.1-2).",
+        "takeaways": [
+          "A machine with three pulley wheels was called a trispast (Vitruvius 10.2.3).",
+          "With five, two below and three above, it was a pentaspast (Vitruvius 10.2.3).",
+          "The lift came from people turning a windlass with bars (Vitruvius 10.2.2)."
+        ],
+        "nextStep": "Look at a building crane or a sailing boat and count the pulley wheels its rope passes over.",
+        "minutes": 6,
+        "level": "beginner"
+      },
+      "claims": [
+        {
+          "claim": "These machines were for temples and public buildings.",
+          "sources": [
+            {
+              "url": "https://lexundria.com/vitr/10.2/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.2",
+              "passage": "those machines which are of necessity made ready when temples and public buildings are to be constructed."
+            }
+          ]
+        },
+        {
+          "claim": "The windlass was turned with handspikes, tightening the rope and raising the load.",
+          "sources": [
+            {
+              "url": "https://lexundria.com/vitr/10.2/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.2",
+              "passage": "When one end of the rope is fastened to the windlass, and the latter is turned round by working the handspikes, the rope winds round the windlass, gets taut, and thus it raises the load"
+            }
+          ]
+        },
+        {
+          "claim": "Three sheaves: a trispast.",
+          "sources": [
+            {
+              "url": "https://lexundria.com/vitr/10.2/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.2",
+              "passage": "This kind of machinery, revolving with three sheaves, is called a trispast."
+            }
+          ]
+        },
+        {
+          "claim": "Two below and three above: a pentaspast.",
+          "sources": [
+            {
+              "url": "https://lexundria.com/vitr/10.2/mg",
+              "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.2",
+              "passage": "When there are two sheaves turning in the block beneath and three in the upper, the machine is termed a pentaspast."
+            }
+          ]
+        }
+      ],
+      "explanations": [],
+      "quiz": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://lexundria.com/vitr/10.6/mg",
+      "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.6"
+    },
+    {
+      "url": "https://lexundria.com/vitr/8.6/mg",
+      "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 8.6"
+    },
+    {
+      "url": "https://lexundria.com/vitr/10.2/mg",
+      "title": "Vitruvius, The Ten Books on Architecture, translated by Morris Hicky Morgan (1914), 10.2"
+    },
+    {
+      "url": "https://lexundria.com/vitr/8.6/gw",
+      "title": "Vitruvius, The Ten Books on Architecture, translated by Joseph Gwilt, 8.6"
+    },
+    {
+      "url": "https://www.gutenberg.org/ebooks/36921",
+      "title": "Athenaeus, The Deipnosophists, translated by C. D. Yonge (1854), Book 5",
+      "checkUrl": "https://www.gutenberg.org/cache/epub/36921/pg36921.txt"
+    },
+    {
+      "url": "https://doi.org/10.1353/tech.2003.0011",
+      "title": "Dalley and Oleson, Sennacherib, Archimedes, and the Water Screw, Technology and Culture 44 (2003), abstract",
+      "checkUrl": "https://api.crossref.org/works/10.1353/tech.2003.0011"
+    }
+  ],
+  "rights": [
+    {
+      "work": "Vitruvius, translated by Morris Hicky Morgan, completed by Albert A. Howard, 1914",
+      "basis": "Public domain in the USA (Project Gutenberg record 20239). The 1914 title page calls Morgan \"late professor\", and Howard died in 1925, so the UK term of 70 years after death has ended.",
+      "use": "Short quotations and our own paraphrase. No illustrations."
+    },
+    {
+      "work": "Vitruvius, translated by Joseph Gwilt",
+      "basis": "A nineteenth-century translation, out of copyright.",
+      "use": "One sentence quoted."
+    },
+    {
+      "work": "Athenaeus, translated by Charles Duke Yonge, 1854",
+      "basis": "Public domain in the USA (Project Gutenberg record 36921). Yonge died in 1891, so the UK term has ended.",
+      "use": "One sentence quoted."
+    },
+    {
+      "work": "Dalley and Oleson, Technology and Culture 44, 2003",
+      "basis": "In copyright. Not reproduced.",
+      "use": "Two short attributed quotations from the abstract, as evidence. Reviewers should confirm they accept this."
+    }
+  ]
+}
